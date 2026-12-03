@@ -1,0 +1,1762 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" id="meta-theme-color" content="#fcfbf9">
+    <link rel="manifest" href="./manifest.json">
+    <link rel="apple-touch-icon" href="./icon-192.png">
+    <title>Sherlock - Édition Master of Wine</title>
+    
+    <style>
+        :root {
+            color-scheme: light;
+            --bg-color: #fcfbf9;
+            --text-color: #2c2c2c;
+            --text-muted: #666666;
+            --primary: #591b22;
+            --primary-light: rgba(89, 27, 34, 0.08);
+            --secondary: #b89022;
+            --card-bg: #ffffff;
+            --border: #dcdcdc;
+            --tag-bg: #f0f0f0;
+            --btn-text: #ffffff;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root:not([data-theme="light"]) {
+                color-scheme: dark;
+                --bg-color: #0f0f0f;
+                --text-color: #e6e6e6;
+                --text-muted: #999999;
+                --primary: #8a2935;
+                --primary-light: rgba(138, 41, 53, 0.15);
+                --secondary: #d4a72c;
+                --card-bg: #1a1a1a;
+                --border: #2d2d2d;
+                --tag-bg: #262626;
+            }
+        }
+
+        [data-theme="dark"] {
+            color-scheme: dark;
+            --bg-color: #0f0f0f;
+            --text-color: #e6e6e6;
+            --text-muted: #999999;
+            --primary: #8a2935;
+            --primary-light: rgba(138, 41, 53, 0.15);
+            --secondary: #d4a72c;
+            --card-bg: #1a1a1a;
+            --border: #2d2d2d;
+            --tag-bg: #262626;
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        
+        html, body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0; padding: 0; width: 100%; min-height: 100vh;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .container { width: 100%; max-width: 800px; margin: 0 auto; padding: 20px 4vw 120px 4vw; }
+        h1 { text-align: center; color: var(--primary); font-size: clamp(1.4rem, 4vw, 1.8rem); margin: 0 0 0.5rem 0; letter-spacing: -0.5px; }
+        
+        .status-badge { text-align: center; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 1.2rem; display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
+        .status-pill { display: inline-flex; align-items: center; gap: 6px; background: var(--tag-bg); border: 1px solid var(--border); padding: 4px 12px; border-radius: 20px; font-weight: 600; text-transform: uppercase; font-size: 0.7rem; }
+        .status-dot { width: 6px; height: 6px; border-radius: 50%; background-color: #888; }
+        .status-dot.online { background-color: #2e7d32; }
+
+        .theme-toggle-btn { background: var(--card-bg); border: 1px solid var(--border); color: var(--text-color); padding: 4px 12px; border-radius: 12px; font-size: 0.7rem; cursor: pointer; font-weight: 600; text-transform: uppercase; }
+
+        /* SÉLECTEUR DE MODE (Tabs) */
+        .mode-switch { display: flex; background: var(--card-bg); border-radius: 12px; padding: 4px; margin-bottom: 25px; border: 1px solid var(--border); }
+        .mode-btn { flex: 1; text-align: center; padding: 12px; cursor: pointer; font-size: 0.85rem; font-weight: 800; border-radius: 8px; color: var(--text-muted); transition: 0.3s; text-transform: uppercase; letter-spacing: 0.5px;}
+        .mode-btn.active { background: var(--primary); color: var(--btn-text); box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+
+        h2 { font-size: clamp(1.1rem, 3vw, 1.3rem); color: var(--secondary); margin-bottom: 15px; border-bottom: 2px solid var(--primary-light); padding-bottom: 8px; text-transform: uppercase; letter-spacing: 1px;}
+        h3 { font-size: 0.8rem; margin: 25px 0 5px 0; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1.5px; font-weight: 700;}
+        .tasting-tip { font-size: 0.75rem; color: var(--text-muted); font-style: italic; margin-top: 0; margin-bottom: 15px; line-height: 1.3; }
+
+        .step { display: none; animation: fadeIn 0.3s ease-out; }
+        .step.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr) !important; gap: 8px; margin-bottom: 15px; }
+
+        .btn-radio { background: var(--card-bg); border: 2px solid var(--border); color: var(--text-color); border-radius: 8px; font-weight: 600; text-align: center; cursor: pointer; transition: all 0.2s ease; display: flex; align-items: center; justify-content: center; line-height: 1.2; }
+        .grid-2 .btn-radio { padding: 14px; font-size: 0.95rem; min-height: 56px; }
+        .grid-3 .btn-radio { padding: 12px 4px; font-size: clamp(0.75rem, 2.5vw, 0.85rem); min-height: 54px; }
+        .btn-radio:active { transform: scale(0.97); }
+        .btn-radio.selected { border-color: var(--primary); background: var(--primary-light); color: var(--primary); box-shadow: 0 4px 12px rgba(0,0,0,0.05); border-width: 2px;}
+
+        .tags-container { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+        .tag { background: var(--tag-bg); border: 1px solid var(--border); color: var(--text-color); padding: 8px 14px; border-radius: 20px; font-size: 0.85rem; font-weight: 500; cursor: pointer; transition: all 0.2s ease; user-select: none; }
+        .tag.active { background: var(--primary); color: var(--btn-text); border-color: var(--primary); }
+
+        .nav-bar { position: fixed; bottom: 0; left: 0; right: 0; background: var(--card-bg); padding: 12px 4vw; box-shadow: 0 -4px 20px rgba(0,0,0,0.08); display: flex; justify-content: center; z-index: 1000; border-top: 1px solid var(--border); }
+        .nav-inner { width: 100%; max-width: 800px; display: flex; gap: 10px; }
+        .btn-nav { flex: 1; background: var(--primary); color: var(--btn-text); border: none; padding: 16px 15px; border-radius: 10px; font-weight: 700; font-size: 0.95rem; cursor: pointer; text-transform: uppercase; letter-spacing: 1px;}
+        .btn-nav:disabled { opacity: 0.3; cursor: not-allowed; }
+        .btn-outline { background: transparent; border: 2px solid var(--border); color: var(--text-muted); }
+
+        .match-card { background: var(--card-bg); border: 2px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 15px; position: relative; overflow: hidden; }
+        .match-card.winner { border-color: var(--secondary); background: linear-gradient(145deg, var(--card-bg) 0%, rgba(184, 144, 34, 0.05) 100%); }
+        .match-card.winner::before { content: 'Meilleure Hypothèse'; position: absolute; top: 0; right: 0; background: var(--secondary); color: #000; font-size: 0.65rem; font-weight: 800; padding: 4px 12px; border-bottom-left-radius: 12px; text-transform: uppercase; }
+        .match-title { font-size: clamp(1.2rem, 3.5vw, 1.5rem); color: var(--primary); font-weight: 900; margin: 10px 0 5px 0; }
+        .match-region { font-size: 0.85rem; color: var(--secondary); text-transform: uppercase; font-weight: 700; letter-spacing: 1px; margin-bottom: 12px; }
+        .match-score { display: inline-block; background: var(--tag-bg); border: 1px solid var(--border); color: var(--text-color); padding: 3px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: bold; margin-bottom: 15px; }
+        .match-desc { font-size: 0.95rem; margin-bottom: 15px; line-height: 1.6; }
+        .match-markers { font-size: 0.8rem; color: var(--text-muted); padding: 10px; border-top: 1px dashed var(--border); margin-top: 10px; }
+        .marker-highlight { color: var(--primary); font-weight: 700; }
+
+        /* GRIMOIRE / ENCYCLOPÉDIE SPECIFICS */
+        .search-bar { width: 100%; padding: 14px 20px; font-size: 1rem; border: 2px solid var(--border); border-radius: 30px; background: var(--card-bg); color: var(--text-color); margin-bottom: 20px; outline: none; transition: border-color 0.3s; }
+        .search-bar:focus { border-color: var(--primary); }
+        
+        .encyclo-list { display: flex; flex-direction: column; gap: 10px; }
+        .encyclo-item { background: var(--card-bg); border: 1px solid var(--border); padding: 15px 20px; border-radius: 12px; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; display: flex; justify-content: space-between; align-items: center; }
+        .encyclo-item:active { transform: scale(0.98); }
+        .encyclo-item-title { font-weight: 800; color: var(--primary); font-size: 1.1rem; }
+        .encyclo-item-region { font-size: 0.8rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; }
+        
+        /* FICHE DÉTAILLÉE */
+        .fiche-mw { background: var(--card-bg); border: 2px solid var(--secondary); border-radius: 16px; padding: 25px 20px; margin-top: 10px; animation: fadeIn 0.3s ease-out; }
+        .fiche-header { text-align: center; margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 15px; }
+        .fiche-title { font-size: 1.6rem; color: var(--primary); font-weight: 900; margin: 0 0 5px 0; }
+        .fiche-region { font-size: 0.9rem; color: var(--secondary); text-transform: uppercase; font-weight: 700; letter-spacing: 1px; }
+        
+        .fiche-section { margin-bottom: 20px; }
+        .fiche-section h4 { font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; border-left: 4px solid var(--primary-light); padding-left: 8px; margin-bottom: 12px; }
+        
+        .gauge-row { display: flex; align-items: center; margin-bottom: 8px; }
+        .gauge-label { width: 35%; font-size: 0.9rem; font-weight: 600; }
+        .gauge-bars { display: flex; gap: 4px; width: 40%; margin-right: 10px;}
+        .gauge-bar { height: 8px; flex: 1; background: var(--tag-bg); border-radius: 4px; }
+        .gauge-bar.filled { background: var(--primary); }
+        .gauge-value { width: 25%; font-size: 0.8rem; color: var(--text-muted); font-weight: 600; text-align: right; }
+
+        .btn-retour-fiche { width: 100%; background: transparent; border: 2px solid var(--primary); color: var(--primary); padding: 12px; border-radius: 10px; font-weight: 700; font-size: 1rem; cursor: pointer; text-transform: uppercase; margin-bottom: 20px; }
+
+        /* --- Ajouts v3 : mêmes variables, même vocabulaire visuel --- */
+        button.btn-radio, button.tag, button.encyclo-item, .btn-fiche, .confusion { font-family: inherit; }
+        .btn-nav { padding-left: 8px; padding-right: 8px; }
+        .search-bar { -webkit-appearance: none; appearance: none; font-family: inherit; }
+        button.encyclo-item { width: 100%; text-align: left; color: var(--text-color); gap: 10px; }
+        button.encyclo-item span span { display: block; }
+        .encyclo-item-score { font-weight: 800; font-size: 0.85rem; color: var(--secondary); white-space: nowrap; }
+        .grid-3 .btn-radio { flex-direction: column; }
+        .grid-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-bottom: 15px; }
+        .grid-5 .btn-radio { flex-direction: column; padding: 10px 2px; font-size: clamp(0.68rem, 2.4vw, 0.82rem); min-height: 54px; }
+        .grid-2 .btn-radio { flex-direction: column; }
+        .btn-radio small { font-weight: 500; font-size: 0.7rem; opacity: 0.75; }
+        .compteur { font-size: 0.8rem; font-weight: 700; color: var(--secondary); margin: 0 0 5px 0; }
+
+        .verdict { border: 2px solid var(--secondary); border-radius: 12px; padding: 16px; margin-bottom: 12px; background: var(--card-bg); }
+        .verdict-titre { font-size: 1.15rem; font-weight: 900; color: var(--primary); }
+        .verdict p { margin: 6px 0 10px 0; font-size: 0.9rem; line-height: 1.5; }
+        .verdict .verdict-question { margin: 10px 0 0 0; font-size: 0.82rem; color: var(--text-muted); }
+        .verdict-cepages { font-size: 0.82rem; }
+        .dossier { font-size: 0.75rem; color: var(--text-muted); line-height: 1.6; margin-bottom: 15px; padding: 0 4px; }
+        .score-track { height: 6px; background: var(--tag-bg); border-radius: 3px; overflow: hidden; margin: -6px 0 14px 0; }
+        .score-track div { height: 100%; background: var(--secondary); }
+        .match-card .match-title { margin-top: 14px; }
+        .cle { background: var(--primary-light); border-radius: 8px; padding: 10px 12px; font-size: 0.88rem; line-height: 1.5; margin-bottom: 8px; }
+        .indice { margin-bottom: 7px; line-height: 1.7; }
+        .indice b { margin-right: 4px; }
+        .indice.ok b { color: #2e7d32; }
+        .indice.non b { color: #c0522f; }
+        .mini-tag { display: inline-block; background: var(--tag-bg); border: 1px solid var(--border); color: var(--text-color); border-radius: 12px; padding: 1px 9px; margin: 2px 4px 2px 0; font-size: 0.76rem; font-weight: 500; }
+        .mini-tag.fort { background: var(--primary-light); border-color: var(--primary); font-weight: 700; }
+        .mini-tag.leger { background: transparent; color: var(--text-muted); }
+        .btn-fiche { width: 100%; margin-top: 8px; background: transparent; border: 2px solid var(--border); color: var(--text-color); border-radius: 10px; padding: 10px; font-weight: 700; font-size: 0.8rem; text-transform: uppercase; cursor: pointer; }
+
+        .duel { border: 2px dashed var(--border); border-radius: 12px; padding: 14px; margin-bottom: 20px; }
+        .duel h3 { margin: 0 0 10px 0; }
+        .duel-grid { display: grid; grid-template-columns: minmax(70px, 0.7fr) 1fr 1fr; font-size: 0.8rem; line-height: 1.4; }
+        .duel-grid > div { padding: 7px 4px; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+        .duel-nom { font-weight: 800; color: var(--primary); }
+        .duel-label { font-weight: 700; color: var(--text-muted); font-size: 0.72rem; text-transform: uppercase; }
+        .duel-note { font-size: 0.82rem; margin: 10px 0 0 0; line-height: 1.5; }
+        .note-bas { margin-top: 20px; }
+
+        #encyclo-filtres { margin-bottom: 10px; }
+        .fiche-cepage { font-size: 0.85rem; margin-top: 8px; font-weight: 600; }
+        .fiche-texte { font-size: 0.93rem; line-height: 1.55; margin: 0; }
+        .aromes-ligne { margin-bottom: 10px; }
+        .aromes-ligne > span:first-child { display: block; font-size: 0.72rem; font-weight: 700; color: var(--text-muted); margin-bottom: 3px; }
+        .gauge-label { width: 25%; }
+        .gauge-bars { width: 35%; }
+        .gauge-value { width: 40%; line-height: 1.25; }
+        .gauge-bar.partial { background: var(--primary); opacity: 0.35; }
+        .confusion { display: block; width: 100%; text-align: left; background: var(--tag-bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; color: var(--text-color); cursor: pointer; font-size: 0.85rem; line-height: 1.45; }
+        .confusion b { display: block; color: var(--primary); margin-bottom: 2px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🍷 Sherlock Œnologie</h1>
+
+    <div class="status-badge">
+        <span class="status-pill">
+            <span class="status-dot online" id="status-dot"></span>
+            <span id="app-version">v3.0</span>
+        </span>
+        <button class="theme-toggle-btn" id="theme-btn">Auto 🌓</button>
+    </div>
+
+    <div class="mode-switch">
+        <div class="mode-btn active" id="btn-mode-blind">🔍 Enquête</div>
+        <div class="mode-btn" id="btn-mode-encyclo">📖 Grimoire</div>
+    </div>
+
+    <div id="mode-blind">
+        <div id="step-1" class="step active">
+            <h2>1. Analyse Visuelle</h2>
+            <p class="tasting-tip">💡 Seule la couleur est obligatoire. En cas de doute, ne répondez pas : un indice absent vaut mieux qu'un indice faux. Retouchez un choix pour l'annuler.</p>
+            <h3>Couleur Principale</h3>
+            <div class="grid-3" id="c-grid"></div>
+            <h3>Bulles</h3>
+            <div class="grid-2" id="bulles-grid"></div>
+            <div id="bloc-teinte" style="display:none;">
+                <h3>Teinte (Âge / Évolution)</h3>
+                <div class="grid-3" id="te-grid"></div>
+            </div>
+            <h3>Intensité de la robe (Extraction)</h3>
+            <div class="grid-3" id="ro-grid"></div>
+        </div>
+
+        <div id="step-2" class="step">
+            <h2>2. Profil Aromatique</h2>
+            <p class="tasting-tip">💡 Isolez les arômes primaires (fruit), secondaires (élevage) et tertiaires (évolution). Quatre à six arômes sûrs valent mieux que quinze hésitants.</p>
+            <p class="compteur" id="compteur-nez"></p>
+            <div id="aromas-container"></div>
+        </div>
+
+        <div id="step-3" class="step">
+            <h2>3. Structure (Échelle MW)</h2>
+            <h3>Sucre Résiduel</h3>
+            <p class="tasting-tip">💡 Perçu sur le bout de la langue. Ne confondez pas fruit mûr et sucre.</p>
+            <div class="grid-2" id="su-grid"></div>
+            <h3>Acidité</h3>
+            <p class="tasting-tip">💡 Évaluez l'intensité de la salivation sur les côtés de la langue.</p>
+            <div class="grid-5" id="ac-grid"></div>
+            <div id="bloc-tannins" style="display:none;">
+                <h3>Tannins</h3>
+                <p class="tasting-tip">💡 Concentrez-vous sur l'assèchement sur les gencives.</p>
+                <div class="grid-5" id="ta-grid"></div>
+            </div>
+            <h3>Alcool</h3>
+            <p class="tasting-tip">💡 Sentez le niveau de chaleur au fond de la gorge. Les vins mutés dépassent 14,5°.</p>
+            <div class="grid-5" id="al-grid"></div>
+            <h3>Corps</h3>
+            <p class="tasting-tip">💡 Le poids en bouche : de l'eau (fluet) à la crème (puissant).</p>
+            <div class="grid-5" id="co-grid"></div>
+        </div>
+
+        <div id="step-4" class="step">
+            <h2>Conclusion Systématique</h2>
+            <div id="results-container"></div>
+        </div>
+    </div>
+
+    <div id="mode-encyclo" style="display:none;">
+        <div id="encyclo-list-view">
+            <input type="search" id="search-bar" class="search-bar" placeholder="🔍 Cépage, région, arôme ou plat…" aria-label="Rechercher">
+            <div class="tags-container" id="encyclo-filtres"></div>
+            <p class="compteur" id="encyclo-count"></p>
+            <div class="encyclo-list" id="encyclo-list-container"></div>
+        </div>
+        <div id="encyclo-sheet-view" style="display:none;">
+            <button class="btn-retour-fiche" id="btn-retour-fiche">🔙 Retour au Grimoire</button>
+            <div id="sheet-content"></div>
+        </div>
+    </div>
+</div>
+
+<div class="nav-bar" id="nav-bar">
+    <div class="nav-inner">
+        <button class="btn-nav btn-outline" id="btn-prev" style="display: none;">Retour</button>
+        <button class="btn-nav" id="btn-next" disabled>Nez ➔</button>
+    </div>
+</div>
+
+<script>
+// ===== LEXIQUE DES ARÔMES (les seuls cochables ; la base est contrôlée contre ce lexique) =====
+const AROMES = {
+  blanc: [
+    ["Agrumes & fruits à chair blanche", ["Citron","Citron vert","Pamplemousse","Pomme verte","Pomme mûre","Poire","Coing","Groseille à maquereau"]],
+    ["Fruits à noyau, exotiques & confits", ["Pêche / Abricot","Melon","Ananas / Mangue","Fruit de la passion","Litchi","Raisin frais / Muscaté","Orange confite / Marmelade","Fruits secs / Raisin sec"]],
+    ["Floral", ["Fleurs blanches","Acacia / Tilleul","Fleur d'oranger","Chèvrefeuille","Rose","Violette / Iris"]],
+    ["Végétal & épices", ["Buis / Asperge","Herbe fraîche","Poivron vert","Fenouil / Anis","Herbes aromatiques","Poivre blanc","Gingembre / Épices douces","Amande"]],
+    ["Minéral", ["Pierre à fusil / Silex","Craie / Pierre mouillée","Iode / Salin","Pétrole / Hydrocarbure","Fumé"]],
+    ["Lies & élevage (secondaires)", ["Beurre / Crème (Malo)","Brioche / Levain (Lies)","Pain grillé / Toast","Noisette","Vanille","Noix de coco / Aneth","Clou de girofle"]],
+    ["Évolution, botrytis & oxydation", ["Miel","Cire d'abeille","Laine mouillée / Lanoline","Champignon","Safran / Botrytis","Noix","Curry / Fenugrec","Pomme blette","Caramel / Café","Thé / Tisane","Figue / Pruneau","Réglisse","Cacao / Chocolat"]]
+  ],
+  rose: [
+    ["Fruits", ["Fraise","Framboise","Groseille / Canneberge","Cerise fraîche","Pêche / Abricot","Melon","Pamplemousse","Orange / Zeste","Bonbon anglais"]],
+    ["Floral, herbes & épices", ["Rose","Fleurs blanches","Herbes aromatiques","Fenouil / Anis","Poivre blanc","Gingembre / Épices douces","Poivron vert"]],
+    ["Minéral, lies & évolution", ["Craie / Pierre mouillée","Iode / Salin","Brioche / Levain (Lies)","Pain grillé / Toast","Vanille","Miel"]]
+  ],
+  rouge: [
+    ["Fruits rouges", ["Fraise","Framboise","Groseille / Canneberge","Cerise fraîche","Cerise aigre / Griotte","Orange sanguine / Zeste","Banane / Bonbon anglais"]],
+    ["Fruits noirs, mûrs & secs", ["Cassis","Mûre / Myrtille","Prune / Quetsche","Fruits cuits / Confiture","Pruneau / Raisin sec","Figue","Kirsch / Cerise à l'eau-de-vie"]],
+    ["Floral & végétal", ["Pivoine","Violette","Rose fanée","Poivron vert","Feuille de tomate","Feuille de thé","Garrigue / Thym","Origan / Herbes","Menthol / Eucalyptus","Olive noire"]],
+    ["Épices & élevage (secondaires)", ["Poivre noir","Poivre blanc","Cannelle / Épices douces","Clou de girofle","Réglisse","Vanille","Noix de coco / Aneth","Pain grillé / Toast","Cèdre / Boîte à cigare","Tabac","Cacao / Chocolat","Café / Moka","Amande amère"]],
+    ["Minéral & animal", ["Graphite / Mine de crayon","Craie / Pierre mouillée","Cendre / Pierre chaude","Encre / Fer","Sang / Viande crue","Lardé / Fumé","Fumée / Boisé fumé","Goudron / Bitume","Cuir","Écurie / Bretts"]],
+    ["Évolution & oxydation (tertiaires)", ["Sous-bois / Champignon","Truffe","Terre humide","Noix / Rancio","Caramel / Toffee"]]
+  ]
+};
+const WINES = [];
+
+// ===== BLANCS TRANQUILLES =====
+// Échelles 1→5 (sucre 1→4, intensité de robe 1→3). "45" = de 4 à 5.
+// S = arômes signature, A = fréquents, P = possibles (élevage, âge, millésime).
+WINES.push(
+{id:"chablis",n:"Chablis",g:"Chardonnay",r:"Bourgogne (Yonne)",p:"France",c:"blanc",f:3,te:["citron"],ro:"1",ac:"45",al:"23",co:"23",
+S:"Craie / Pierre mouillée|Iode / Salin|Pomme verte",A:"Citron|Fleurs blanches",P:"Pierre à fusil / Silex|Beurre / Crème (Malo)|Champignon|Miel|Poire",
+d:"Chardonnay de climat frais sur marnes kimméridgiennes. Bois absent ou très discret (certains Premiers et Grands Crus), tension et salinité.",
+k:"Acidité tranchante mais texture plus ronde qu'un Muscadet (malolactique faite), avec une finale crayeuse et saline.",
+x:[["muscadet","Muscadet : corps plus mince, alcool bas, perlant et notes de lies."],["sancerre","Sancerre : nez végétal et agrume franchement aromatique ; Chablis reste réservé."]],
+m:"Huîtres, poissons grillés, volaille à la crème légère, chèvre frais",sv:"10-12 °C",gd:"2-8 ans, 15 ans et plus pour les Grands Crus"},
+{id:"meursault",n:"Meursault / Puligny-Montrachet",g:"Chardonnay",r:"Bourgogne (Côte de Beaune)",p:"France",c:"blanc",f:3,te:["citron","or"],ro:"12",ac:"34",al:"34",co:"45",
+S:"Noisette|Beurre / Crème (Malo)",A:"Pain grillé / Toast|Pêche / Abricot|Vanille|Poire|Citron",P:"Miel|Craie / Pierre mouillée|Fumé|Acacia / Tilleul|Champignon|Brioche / Levain (Lies)",
+d:"Fermentation et élevage en fût sur lies : ampleur, noisette et beurre, soutenus par une acidité qui garde le vin droit. Puligny est plus ciselé, Meursault plus gras.",
+k:"Richesse et boisé fondu AVEC une fraîcheur intacte : le fruit reste à noyau et agrume, pas tropical.",
+x:[["chard_cal","Californie : alcool plus haut, ananas et vanille plus démonstratifs, acidité plus basse."],["hermitage_blanc","Hermitage blanc : acidité nettement plus basse, amande et cire."]],
+m:"Homard, ris de veau, volaille de Bresse à la crème, comté jeune",sv:"11-13 °C",gd:"5-15 ans"},
+{id:"maconnais",n:"Pouilly-Fuissé / Mâcon",g:"Chardonnay",r:"Bourgogne (Mâconnais)",p:"France",c:"blanc",f:2,te:["citron","or"],ro:"12",ac:"34",al:"34",co:"34",
+S:"Pêche / Abricot|Pomme mûre",A:"Citron|Acacia / Tilleul|Miel|Poire",P:"Noisette|Vanille|Beurre / Crème (Malo)|Craie / Pierre mouillée|Melon",
+d:"Le Chardonnay solaire de Bourgogne : fruit mûr, rondeur, boisé modéré ou absent.",
+k:"Entre Chablis et Meursault : plus fruité et mûr que le premier, moins boisé et complexe que le second.",
+x:[["chablis","Chablis : plus acide, plus salin, fruit vert."],["meursault","Côte de Beaune : empreinte du fût et longueur supérieures."]],
+m:"Quenelles, volaille rôtie, poisson en sauce, fromages à pâte cuite",sv:"10-12 °C",gd:"2-8 ans"},
+{id:"chard_cal",n:"Chardonnay de Californie",g:"Chardonnay",r:"Napa / Sonoma",p:"États-Unis",c:"blanc",f:3,te:["or","citron"],ro:"2",ac:"23",al:"45",co:"45",
+S:"Ananas / Mangue|Vanille",A:"Beurre / Crème (Malo)|Pain grillé / Toast|Pêche / Abricot|Melon",P:"Noix de coco / Aneth|Caramel / Café|Pomme mûre|Noisette|Clou de girofle",
+d:"Climat chaud, fruit tropical, élevage marqué et texture crémeuse dans le style classique. Les cuvées côtières récentes sont plus tendues.",
+k:"Alcool généreux et vanille sucrée au premier plan, souvent une sensation de douceur sans sucre réel.",
+x:[["meursault","Meursault : acidité plus nette, boisé plus fondu, fruit moins tropical."],["condrieu","Viognier : parfum floral et abricot, sans signature de chêne."]],
+m:"Crabe au beurre, poulet rôti, risotto à la courge",sv:"11-13 °C",gd:"2-8 ans"},
+{id:"chard_aus",n:"Chardonnay australien moderne",g:"Chardonnay",r:"Margaret River / Yarra Valley",p:"Australie",c:"blanc",f:2,te:["citron","or"],ro:"12",ac:"34",al:"34",co:"34",
+S:"Fumé|Pêche / Abricot",A:"Pamplemousse|Pain grillé / Toast|Melon|Noisette",P:"Pierre à fusil / Silex|Vanille|Beurre / Crème (Malo)|Ananas / Mangue",
+d:"Style contemporain : récolte précoce, malolactique partielle, réduction fumée volontaire et boisé mesuré.",
+k:"Note d'allumette grillée (réduction) sur un fruit mûr mais tendu.",
+x:[["meursault","Très proches : l'Australien montre un fruit plus net et plus lumineux."],["chard_cal","Californie : plus riche, plus vanillé, moins acide."]],
+m:"Saint-Jacques, porc rôti, poisson fumé",sv:"10-12 °C",gd:"3-10 ans"},
+{id:"sancerre",n:"Sancerre / Pouilly-Fumé",g:"Sauvignon blanc",r:"Centre-Loire",p:"France",c:"blanc",f:3,te:["citron"],ro:"1",ac:"45",al:"23",co:"23",
+S:"Buis / Asperge|Pierre à fusil / Silex",A:"Citron|Pamplemousse|Herbe fraîche|Groseille à maquereau|Citron vert",P:"Fumé|Craie / Pierre mouillée|Fleurs blanches|Pêche / Abricot",
+d:"Sauvignon de climat frais, généralement sans bois : agrumes, végétal noble et empreinte minérale selon le sol (silex ou calcaire).",
+k:"Végétal et minéral dominent le fruit exotique ; acidité vive et finale sèche.",
+x:[["sb_nz","Marlborough : fruit de la passion explosif, bien plus intense."],["bordeaux_blanc","Bordeaux : plus rond, le Sémillon adoucit le végétal."],["gruner","Grüner : poivre blanc et texture plus dense."]],
+m:"Crottin de Chavignol, asperges, poisson à l'oseille",sv:"9-11 °C",gd:"1-5 ans"},
+{id:"sb_nz",n:"Sauvignon de Marlborough",g:"Sauvignon blanc",r:"Marlborough",p:"Nouvelle-Zélande",c:"blanc",f:3,te:["citron"],ro:"1",ac:"45",al:"34",co:"23",su:"12",
+S:"Fruit de la passion|Poivron vert",A:"Buis / Asperge|Citron vert|Groseille à maquereau|Pamplemousse|Herbe fraîche",P:"Ananas / Mangue|Melon",
+d:"L'explosion des thiols et des pyrazines : exubérance exotique et végétale, parfois quelques grammes de sucre pour arrondir.",
+k:"On l'identifie à distance : intensité aromatique maximale, passion plus asperge.",
+x:[["sancerre","Sancerre : retenue, minéralité, pas de fruit de la passion criard."],["verdejo","Verdejo : plus discret, finale amère et fenouil."]],
+m:"Ceviche, cuisine thaïe aux herbes, salade de chèvre",sv:"8-10 °C",gd:"1-3 ans"},
+{id:"pessac_blanc",n:"Pessac-Léognan blanc",g:"Sauvignon blanc, Sémillon",r:"Bordeaux (Graves)",p:"France",c:"blanc",f:2,te:["citron","or"],ro:"12",ac:"34",al:"34",co:"34",
+S:"Pain grillé / Toast|Cire d'abeille",A:"Pamplemousse|Pêche / Abricot|Vanille|Buis / Asperge|Citron",P:"Miel|Noisette|Fumé|Laine mouillée / Lanoline|Acacia / Tilleul",
+d:"Assemblage élevé en fût : le Sauvignon apporte la vivacité, le Sémillon la cire et la garde.",
+k:"Un Sauvignon « habillé » : végétal atténué sous un boisé grillé, texture cireuse.",
+x:[["meursault","Chardonnay : pas d'agrume pamplemousse ni de nuance végétale."],["sancerre","Sancerre : pas de bois, corps plus léger."]],
+m:"Turbot, langoustines, veau aux morilles",sv:"11-13 °C",gd:"5-20 ans"},
+{id:"bordeaux_blanc",n:"Entre-Deux-Mers / Bordeaux blanc",g:"Sauvignon blanc, Sémillon",r:"Bordeaux",p:"France",c:"blanc",f:2,te:["citron"],ro:"1",ac:"34",al:"23",co:"2",
+S:"Pamplemousse|Herbe fraîche",A:"Citron|Buis / Asperge|Fleurs blanches|Pêche / Abricot",P:"Fruit de la passion|Melon|Poire",
+d:"Blanc sec de cuve, frais et fruité, à boire jeune.",
+k:"Profil Sauvignon assagi : moins tranchant que la Loire, plus rond.",
+x:[["sancerre","Sancerre : acidité plus haute, minéralité marquée."],["gascogne","Gascogne : plus exotique et plus léger en alcool."]],
+m:"Fruits de mer, apéritif, poisson grillé",sv:"8-10 °C",gd:"1-3 ans"},
+{id:"semillon_hunter",n:"Sémillon de Hunter Valley",g:"Sémillon",r:"Hunter Valley",p:"Australie",c:"blanc",f:1,te:["citron","or"],ro:"1",ac:"45",al:"12",co:"12",
+S:"Citron vert|Pain grillé / Toast",A:"Citron|Herbe fraîche|Cire d'abeille",P:"Miel|Noisette|Laine mouillée / Lanoline|Pomme verte",
+d:"Récolté tôt, vinifié sans bois : neutre et mordant jeune, il développe seul des notes grillées et miellées après des années en bouteille.",
+k:"Goût de grillé SANS fût, avec très peu d'alcool et une acidité intacte.",
+x:[["riesling_aus","Riesling : plus parfumé, floral et pétrolé ; pas de grillé."],["muscadet","Muscadet : notes de lies et salinité, pas d'évolution grillée."]],
+m:"Huîtres, sashimi ; âgé : volaille rôtie",sv:"9-11 °C",gd:"10-20 ans"},
+{id:"savennieres",n:"Savennières / Anjou blanc sec",g:"Chenin",r:"Anjou (Loire)",p:"France",c:"blanc",f:2,te:["citron","or"],ro:"12",ac:"45",al:"34",co:"34",
+S:"Coing|Laine mouillée / Lanoline",A:"Pomme mûre|Cire d'abeille|Craie / Pierre mouillée|Pomme verte",P:"Miel|Fumé|Amande|Acacia / Tilleul|Champignon|Thé / Tisane",
+d:"Chenin sec, dense et austère jeune, d'une grande longévité. Finale souvent légèrement amère.",
+k:"Acidité très élevée + coing + cire/laine mouillée : trio typique du Chenin.",
+x:[["riesling_alsace","Riesling : plus d'agrumes, corps plus fin, pas de lanoline."],["chenin_za","Afrique du Sud : fruit plus mûr et jaune, acidité plus douce."]],
+m:"Sandre au beurre blanc, volaille, fromages de chèvre affinés",sv:"11-13 °C",gd:"8-25 ans"},
+{id:"vouvray_ds",n:"Vouvray / Montlouis demi-sec",g:"Chenin",r:"Touraine (Loire)",p:"France",c:"blanc",f:2,te:["citron","or"],ro:"12",ac:"45",al:"23",co:"34",su:"23",
+S:"Coing|Miel",A:"Pomme mûre|Poire|Cire d'abeille|Acacia / Tilleul",P:"Laine mouillée / Lanoline|Gingembre / Épices douces|Pêche / Abricot|Champignon",
+d:"Sucre et forte acidité s'équilibrent : le vin paraît moins doux qu'il ne l'est et vieillit des décennies.",
+k:"Douceur perceptible mais salivation intense, sur le coing et la pomme.",
+x:[["riesling_mosel","Mosel : alcool bien plus bas, citron vert et pétrole."],["layon","Coteaux du Layon : nettement plus sucré et botrytisé."]],
+m:"Porc aux pommes, cuisine sucrée-salée, tarte fine",sv:"9-11 °C",gd:"10-30 ans"},
+{id:"chenin_za",n:"Chenin d'Afrique du Sud",g:"Chenin",r:"Stellenbosch / Swartland",p:"Afrique du Sud",c:"blanc",f:2,te:["citron","or"],ro:"12",ac:"34",al:"34",co:"34",su:"12",
+S:"Pomme mûre|Ananas / Mangue",A:"Pêche / Abricot|Coing|Miel|Melon|Poire",P:"Vanille|Cire d'abeille|Pain grillé / Toast|Gingembre / Épices douces",
+d:"De la cuvée fruitée simple aux vieilles vignes élevées sur lies : toujours une fraîcheur nette sous un fruit jaune.",
+k:"Fruit solaire mais acidité qui reste vive, avec une touche de coing.",
+x:[["savennieres","Loire : plus austère, plus minéral, acidité supérieure."],["chard_cal","Chardonnay : moins d'acidité, plus de beurre."]],
+m:"Curry doux, poulet aux abricots, poisson grillé",sv:"9-11 °C",gd:"2-8 ans"},
+{id:"riesling_alsace",n:"Riesling d'Alsace",g:"Riesling",r:"Alsace",p:"France",c:"blanc",f:3,te:["citron","or"],ro:"1",ac:"45",al:"34",co:"23",
+S:"Pétrole / Hydrocarbure|Citron",A:"Pêche / Abricot|Pomme verte|Fleurs blanches|Citron vert|Craie / Pierre mouillée",P:"Miel|Pamplemousse|Fumé|Acacia / Tilleul|Gingembre / Épices douces",
+d:"Sec, droit et vineux, sans bois ni malolactique en général. Le terroir s'exprime avec netteté.",
+k:"Acidité verticale et pureté ; le pétrole (TDN) apparaît avec l'âge ou les millésimes chauds.",
+x:[["riesling_trocken","Allemagne : souvent un peu moins d'alcool et plus aérien."],["gruner","Grüner : poivre blanc, pas de pétrole."],["savennieres","Chenin : coing et cire, bouche plus dense."]],
+m:"Choucroute de la mer, sandre, volaille au Riesling",sv:"9-11 °C",gd:"3-20 ans"},
+{id:"riesling_mosel",n:"Riesling de Moselle (Kabinett / Spätlese)",g:"Riesling",r:"Mosel",p:"Allemagne",c:"blanc",f:3,te:["citron"],ro:"1",ac:"5",al:"1",co:"12",su:"23",
+S:"Citron vert|Pétrole / Hydrocarbure",A:"Pomme verte|Pêche / Abricot|Craie / Pierre mouillée|Fleurs blanches",P:"Miel|Fumé|Poire|Ananas / Mangue",
+d:"Dentelle sur ardoise : très peu d'alcool (7,5-9,5°), sucre résiduel équilibré par une acidité extrême.",
+k:"La combinaison alcool très faible + douceur + acidité maximale ne trompe presque jamais.",
+x:[["vouvray_ds","Vouvray : plus d'alcool et de corps, coing."],["moscato_asti","Moscato : bulles, raisin frais, acidité modérée."]],
+m:"Cuisine asiatique épicée, porc laqué, tarte aux pommes",sv:"8-10 °C",gd:"5-30 ans"},
+{id:"riesling_trocken",n:"Riesling sec allemand (Trocken)",g:"Riesling",r:"Rheingau / Pfalz / Nahe",p:"Allemagne",c:"blanc",f:2,te:["citron"],ro:"1",ac:"45",al:"23",co:"23",
+S:"Citron vert|Craie / Pierre mouillée",A:"Pêche / Abricot|Pomme verte|Pamplemousse|Fleurs blanches",P:"Pétrole / Hydrocarbure|Fumé|Herbes aromatiques|Ananas / Mangue",
+d:"Sec, précis et minéral ; les Grosses Gewächs gagnent en densité.",
+k:"Fruit éclatant et salivant, finale pierreuse.",
+x:[["riesling_alsace","Alsace : plus large et plus alcoolisé."],["riesling_aus","Australie : citron vert plus brûlant, toast d'évolution."]],
+m:"Poissons crus, schnitzel, fruits de mer",sv:"9-11 °C",gd:"3-15 ans"},
+{id:"riesling_aus",n:"Riesling de Clare / Eden Valley",g:"Riesling",r:"Australie-Méridionale",p:"Australie",c:"blanc",f:2,te:["citron"],ro:"1",ac:"5",al:"23",co:"2",
+S:"Citron vert|Pétrole / Hydrocarbure",A:"Pamplemousse|Fleurs blanches|Citron",P:"Pain grillé / Toast|Craie / Pierre mouillée|Pomme verte",
+d:"Sec, austère, citron vert pur ; le pétrole arrive tôt sous ce soleil.",
+k:"Citron vert concentré et acidité mordante dans un corps léger.",
+x:[["semillon_hunter","Hunter : plus neutre, alcool plus bas, grillé."],["riesling_alsace","Alsace : plus de matière et de fruit jaune."]],
+m:"Crevettes au citron vert, sushi, cuisine vietnamienne",sv:"8-10 °C",gd:"5-15 ans"},
+{id:"pinot_gris",n:"Pinot Gris d'Alsace",g:"Pinot gris",r:"Alsace",p:"France",c:"blanc",f:2,te:["or"],ro:"23",ac:"23",al:"45",co:"45",su:"12",
+S:"Champignon|Fumé",A:"Miel|Pêche / Abricot|Poire|Pomme mûre",P:"Pain grillé / Toast|Cire d'abeille|Gingembre / Épices douces|Fruits secs / Raisin sec|Coing",
+d:"Ample, onctueux, souvent avec un peu de sucre résiduel ; robe dorée parfois à reflets cuivrés.",
+k:"Texture grasse, sous-bois et fumé, acidité mesurée.",
+x:[["gewurz","Gewurztraminer : explosion de rose et litchi."],["pinot_grigio","Grigio italien : léger, neutre, récolté tôt."],["hermitage_blanc","Marsanne : sèche, amande et cire."]],
+m:"Foie gras poêlé, volaille aux champignons, porc au miel",sv:"10-12 °C",gd:"3-15 ans"},
+{id:"pinot_grigio",n:"Pinot Grigio italien",g:"Pinot gris",r:"Vénétie / Frioul / Trentin",p:"Italie",c:"blanc",f:3,te:["citron"],ro:"1",ac:"34",al:"23",co:"12",
+S:"Poire|Citron",A:"Pomme verte|Fleurs blanches|Amande",P:"Melon|Pêche / Abricot|Craie / Pierre mouillée",
+d:"Sec, léger, discret. Les versions du Frioul ont davantage de matière.",
+k:"La neutralité propre : rien ne domine, tout est frais et net.",
+x:[["soave","Soave : amande amère plus marquée, un peu plus de texture."],["muscadet","Muscadet : plus acide, lies et salinité."],["pinot_blanc","Pinot blanc : plus rond, pomme mûre."]],
+m:"Antipasti, pâtes aux palourdes, salades",sv:"8-10 °C",gd:"1-3 ans"},
+{id:"gewurz",n:"Gewurztraminer",g:"Gewurztraminer",r:"Alsace",p:"France",c:"blanc",f:3,te:["or","citron"],ro:"23",ac:"12",al:"45",co:"45",su:"13",
+S:"Litchi|Rose",A:"Gingembre / Épices douces|Ananas / Mangue|Clou de girofle",P:"Miel|Orange confite / Marmelade|Fumé|Raisin frais / Muscaté|Pamplemousse",
+d:"Exubérant : rose, litchi, épices, texture huileuse, acidité basse et finale légèrement amère.",
+k:"Parfum envahissant + bouche grasse + acidité faible.",
+x:[["torrontes","Torrontés : même nez mais bouche sèche, légère et plus fraîche."],["muscat_alsace","Muscat : raisin croquant, léger, sec."]],
+m:"Munster, cuisine indienne, foie gras",sv:"9-11 °C",gd:"3-10 ans"},
+{id:"muscat_alsace",n:"Muscat d'Alsace sec",g:"Muscat",r:"Alsace",p:"France",c:"blanc",f:2,te:["citron"],ro:"1",ac:"34",al:"23",co:"2",
+S:"Raisin frais / Muscaté",A:"Fleurs blanches|Rose|Fleur d'oranger|Citron",P:"Herbe fraîche|Melon|Pêche / Abricot",
+d:"L'impression de croquer le raisin, dans un vin sec et léger.",
+k:"Nez qui annonce la douceur, bouche parfaitement sèche.",
+x:[["torrontes","Torrontés : plus alcoolisé, litchi."],["gewurz","Gewurz : lourd, épicé, litchi."]],
+m:"Asperges, apéritif, salades aux herbes",sv:"8-10 °C",gd:"1-3 ans"},
+{id:"pinot_blanc",n:"Pinot Blanc / Auxerrois d'Alsace",g:"Pinot blanc",r:"Alsace",p:"France",c:"blanc",f:1,te:["citron"],ro:"1",ac:"23",al:"23",co:"23",
+S:"Pomme mûre",A:"Poire|Fleurs blanches|Pêche / Abricot",P:"Amande|Beurre / Crème (Malo)|Miel",
+d:"Rond, souple et discret, le vin de table alsacien.",
+k:"Douceur de texture sans arôme saillant.",
+x:[["pinot_grigio","Grigio : plus mince et citronné."],["chasselas","Chasselas : encore plus léger, perlant."]],
+m:"Tarte à l'oignon, quiche, volaille",sv:"8-10 °C",gd:"1-4 ans"},
+{id:"sylvaner",n:"Sylvaner / Silvaner",g:"Sylvaner",r:"Alsace / Franconie",p:"France / Allemagne",c:"blanc",f:1,te:["citron"],ro:"1",ac:"34",al:"23",co:"12",
+S:"Herbe fraîche|Pomme verte",A:"Citron|Fleurs blanches|Poire",P:"Craie / Pierre mouillée|Herbes aromatiques|Melon",
+d:"Sobre et désaltérant ; en Franconie, plus terreux et structuré.",
+k:"Fraîcheur végétale modeste, sans exubérance.",
+x:[["muscadet","Muscadet : lies et iode."],["pinot_blanc","Pinot blanc : plus rond."]],
+m:"Charcuteries, asperges blanches, salade de pommes de terre",sv:"8-10 °C",gd:"1-4 ans"},
+{id:"muscadet",n:"Muscadet Sèvre et Maine sur lie",g:"Melon de Bourgogne",r:"Pays Nantais (Loire)",p:"France",c:"blanc",f:3,te:["citron"],ro:"1",ac:"45",al:"2",co:"12",
+S:"Iode / Salin|Brioche / Levain (Lies)",A:"Citron|Pomme verte|Craie / Pierre mouillée",P:"Poire|Fumé|Fleurs blanches|Amande",
+d:"Léger, vif, souvent perlant, élevé sur ses lies fines. Les crus communaux (Clisson, Gorges) sont bien plus amples.",
+k:"Neutralité aromatique + salinité + touche levurée + alcool limité à 12°.",
+x:[["chablis","Chablis : plus de chair et d'alcool."],["picpoul","Picpoul : plus mûr, agrume plus marqué."],["vinho_verde","Vinho Verde : plus bas en alcool, citron vert, perlant net."]],
+m:"Huîtres, moules, bulots",sv:"8-10 °C",gd:"1-5 ans (crus communaux 10 ans et plus)"},
+{id:"aligote",n:"Bourgogne Aligoté",g:"Aligoté",r:"Bourgogne",p:"France",c:"blanc",f:2,te:["citron"],ro:"1",ac:"45",al:"23",co:"12",
+S:"Citron|Pomme verte",A:"Fleurs blanches|Herbe fraîche|Craie / Pierre mouillée",P:"Noisette|Poire|Beurre / Crème (Malo)",
+d:"Le blanc vif de Bourgogne, base traditionnelle du kir ; Bouzeron en est l'appellation phare.",
+k:"Acidité mordante et fruit vert, moins de corps que le Chardonnay.",
+x:[["chablis","Chablis : plus de matière et de salinité."],["jacquere","Jacquère : plus léger encore."]],
+m:"Escargots, jambon persillé, gougères",sv:"8-10 °C",gd:"1-4 ans"},
+{id:"condrieu",n:"Condrieu / Viognier",g:"Viognier",r:"Rhône Nord",p:"France",c:"blanc",f:3,te:["or","citron"],ro:"23",ac:"12",al:"45",co:"45",
+S:"Pêche / Abricot|Violette / Iris",A:"Chèvrefeuille|Fleurs blanches|Gingembre / Épices douces|Melon",P:"Miel|Vanille|Fruits secs / Raisin sec|Ananas / Mangue|Poire",
+d:"Opulent et parfumé, abricot et fleurs, texture huileuse sur une acidité basse.",
+k:"Abricot éclatant + violette + gras + finale chaude.",
+x:[["gewurz","Gewurz : rose et litchi, souvent plus doux."],["chard_cal","Chardonnay : vanille et beurre, nez moins floral."]],
+m:"Quenelle de brochet, homard, tajine aux abricots",sv:"11-13 °C",gd:"1-5 ans"},
+{id:"cdp_blanc",n:"Châteauneuf-du-Pape blanc",g:"Grenache blanc, Roussanne, Clairette",r:"Rhône Sud",p:"France",c:"blanc",f:2,te:["or","citron"],ro:"2",ac:"23",al:"45",co:"45",
+S:"Herbes aromatiques|Fenouil / Anis",A:"Pêche / Abricot|Melon|Fleurs blanches|Miel",P:"Amande|Vanille|Poire|Cire d'abeille|Iode / Salin",
+d:"Assemblage méditerranéen large et chaleureux, herbes et fruits jaunes.",
+k:"Volume et chaleur avec une signature anisée et garrigue.",
+x:[["hermitage_blanc","Hermitage : amande, cire, plus ferme."],["vermentino","Vermentino : plus vif et plus léger."]],
+m:"Bouillabaisse, poisson au fenouil, volaille aux herbes",sv:"11-13 °C",gd:"2-10 ans"},
+{id:"hermitage_blanc",n:"Hermitage / Saint-Joseph blanc",g:"Marsanne, Roussanne",r:"Rhône Nord",p:"France",c:"blanc",f:2,te:["or","citron"],ro:"23",ac:"12",al:"34",co:"45",
+S:"Amande|Cire d'abeille",A:"Miel|Poire|Acacia / Tilleul|Chèvrefeuille",P:"Noisette|Coing|Fumé|Pêche / Abricot|Thé / Tisane",
+d:"Dense et discret, acidité basse mais longévité étonnante grâce à la matière et à une légère amertume.",
+k:"Gras, amande et cire sans exubérance aromatique.",
+x:[["condrieu","Condrieu : parfum bien plus explosif."],["meursault","Meursault : plus d'acidité, beurre et noisette grillée."]],
+m:"Volaille de fête, ris de veau, poisson noble en sauce",sv:"12-14 °C",gd:"5-30 ans"},
+{id:"picpoul",n:"Picpoul de Pinet",g:"Piquepoul",r:"Languedoc",p:"France",c:"blanc",f:2,te:["citron"],ro:"1",ac:"45",al:"3",co:"2",
+S:"Citron|Iode / Salin",A:"Pamplemousse|Fleurs blanches|Pomme verte",P:"Melon|Ananas / Mangue|Fenouil / Anis",
+d:"Le « pique-lèvres » du bassin de Thau : vif et salin.",
+k:"Acidité vive sous un climat méditerranéen, citron et sel.",
+x:[["muscadet","Muscadet : moins d'alcool, notes de lies."],["albarino","Albariño : plus de pêche et de texture."]],
+m:"Huîtres de Bouzigues, seiche à la plancha",sv:"8-10 °C",gd:"1-3 ans"},
+{id:"vermentino",n:"Vermentino / Rolle",g:"Vermentino",r:"Corse / Provence / Sardaigne",p:"France / Italie",c:"blanc",f:2,te:["citron"],ro:"1",ac:"34",al:"34",co:"23",
+S:"Herbes aromatiques|Amande",A:"Pamplemousse|Poire|Fleurs blanches|Iode / Salin",P:"Fenouil / Anis|Pêche / Abricot|Melon|Ananas / Mangue",
+d:"Méditerranéen frais : agrume, maquis et finale légèrement amère.",
+k:"Salinité et herbes avec une pointe d'amertume.",
+x:[["albarino","Albariño : plus acide et plus fruité."],["verdicchio","Verdicchio : plus tendu, amande amère."]],
+m:"Poissons de roche, pesto, brocciu",sv:"9-11 °C",gd:"1-4 ans"},
+{id:"jurancon_sec",n:"Jurançon sec",g:"Gros Manseng",r:"Sud-Ouest (Béarn)",p:"France",c:"blanc",f:1,te:["citron","or"],ro:"12",ac:"45",al:"34",co:"3",
+S:"Fruit de la passion|Coing",A:"Pamplemousse|Ananas / Mangue|Pêche / Abricot",P:"Miel|Gingembre / Épices douces|Fumé|Citron",
+d:"Sec, nerveux et exotique, avec davantage de matière qu'un Sauvignon.",
+k:"Exotisme + acidité forte sans le végétal du Sauvignon.",
+x:[["sb_nz","Sauvignon : poivron et asperge."],["savennieres","Chenin : cire et laine, moins exotique."]],
+m:"Piquillos, saumon, fromage de brebis",sv:"9-11 °C",gd:"2-8 ans"},
+{id:"gascogne",n:"Côtes de Gascogne",g:"Colombard, Gros Manseng",r:"Sud-Ouest",p:"France",c:"blanc",f:2,te:["citron"],ro:"1",ac:"45",al:"2",co:"12",su:"12",
+S:"Pamplemousse|Fruit de la passion",A:"Citron vert|Ananas / Mangue|Pêche / Abricot",P:"Herbe fraîche|Melon|Buis / Asperge",
+d:"Léger, fruité et perlant d'exotisme, parfois un soupçon de sucre.",
+k:"Fruit tonique très immédiat, peu d'alcool, peu de longueur.",
+x:[["sb_nz","Marlborough : plus intense, plus long, plus alcoolisé."],["jurancon_sec","Jurançon : bien plus concentré."]],
+m:"Apéritif, salades fruitées, tapas",sv:"7-9 °C",gd:"1-2 ans"},
+{id:"vin_jaune",n:"Vin Jaune / Château-Chalon",g:"Savagnin",r:"Jura",p:"France",c:"blanc",f:2,te:["or","ambre"],ro:"23",ac:"45",al:"45",co:"45",
+S:"Noix|Curry / Fenugrec",A:"Pomme blette|Amande|Gingembre / Épices douces",P:"Champignon|Caramel / Café|Miel|Iode / Salin|Pain grillé / Toast",
+d:"Élevé au moins cinq ans sous voile de levures sans ouillage. Sec, puissant, d'une persistance exceptionnelle.",
+k:"Noix et curry avec une ACIDITÉ élevée : c'est ce qui le sépare des Xérès.",
+x:[["fino","Fino : acidité basse, corps plus léger."],["amontillado","Amontillado : muté, plus chaud, moins acide."]],
+m:"Comté vieux, poularde aux morilles, curry",sv:"13-15 °C",gd:"Des décennies"},
+{id:"jacquere",n:"Apremont / Abymes (Jacquère)",g:"Jacquère",r:"Savoie",p:"France",c:"blanc",f:1,te:["citron"],ro:"1",ac:"34",al:"12",co:"1",
+S:"Craie / Pierre mouillée",A:"Citron|Fleurs blanches|Pomme verte",P:"Pierre à fusil / Silex|Herbe fraîche|Amande",
+d:"Blanc de montagne, aérien et peu alcoolisé.",
+k:"Une eau de roche : léger, pierreux, discret.",
+x:[["muscadet","Muscadet : plus salin et levuré."],["chasselas","Chasselas : acidité plus douce."]],
+m:"Fondue, raclette, truite",sv:"8-10 °C",gd:"1-3 ans"},
+{id:"chasselas",n:"Chasselas (Fendant)",g:"Chasselas",r:"Valais / Vaud",p:"Suisse",c:"blanc",f:1,te:["citron"],ro:"1",ac:"23",al:"2",co:"12",
+S:"Acacia / Tilleul",A:"Pomme mûre|Craie / Pierre mouillée|Citron",P:"Amande|Poire|Pierre à fusil / Silex|Miel",
+d:"Subtil, souvent légèrement perlant, très sensible au terroir.",
+k:"Discrétion, souplesse et finale minérale.",
+x:[["jacquere","Jacquère : plus vive."],["pinot_blanc","Pinot blanc : plus de fruit et de rondeur."]],
+m:"Fondue, filets de perche, viande séchée",sv:"8-10 °C",gd:"1-5 ans"},
+{id:"gavi",n:"Gavi",g:"Cortese",r:"Piémont",p:"Italie",c:"blanc",f:2,te:["citron"],ro:"1",ac:"45",al:"23",co:"2",
+S:"Citron|Amande",A:"Pomme verte|Fleurs blanches|Craie / Pierre mouillée",P:"Poire|Iode / Salin|Melon",
+d:"Sec, net et tendu, d'une élégance sobre.",
+k:"Citron et amande sur une trame vive.",
+x:[["pinot_grigio","Grigio : acidité moindre."],["soave","Soave : plus rond, amande amère."]],
+m:"Fritto misto, poissons, pâtes au citron",sv:"8-10 °C",gd:"1-4 ans"},
+{id:"soave",n:"Soave Classico",g:"Garganega",r:"Vénétie",p:"Italie",c:"blanc",f:2,te:["citron"],ro:"1",ac:"34",al:"23",co:"23",
+S:"Amande|Melon",A:"Fleurs blanches|Poire|Citron|Acacia / Tilleul",P:"Miel|Fenouil / Anis|Craie / Pierre mouillée|Pêche / Abricot",
+d:"Souple et floral sur sols volcaniques, finale d'amande.",
+k:"Melon et amande, texture douce, acidité correcte.",
+x:[["verdicchio","Verdicchio : plus acide et plus puissant."],["pinot_grigio","Grigio : moins de finale."]],
+m:"Risotto aux asperges, poisson, vitello tonnato",sv:"9-11 °C",gd:"2-6 ans"},
+{id:"verdicchio",n:"Verdicchio (Jesi / Matelica)",g:"Verdicchio",r:"Marches",p:"Italie",c:"blanc",f:1,te:["citron"],ro:"1",ac:"45",al:"34",co:"23",
+S:"Amande|Fenouil / Anis",A:"Citron|Iode / Salin|Pomme verte|Herbes aromatiques",P:"Pêche / Abricot|Miel|Craie / Pierre mouillée",
+d:"Vif, salin, structuré, avec une amertume noble ; vieillit bien.",
+k:"Acidité et amertume d'amande conjuguées à un corps solide.",
+x:[["soave","Soave : plus tendre."],["albarino","Albariño : plus fruité, moins amer."]],
+m:"Brodetto de poisson, porchetta, légumes grillés",sv:"9-11 °C",gd:"2-10 ans"},
+{id:"fiano",n:"Fiano di Avellino",g:"Fiano",r:"Campanie",p:"Italie",c:"blanc",f:1,te:["citron","or"],ro:"12",ac:"34",al:"34",co:"34",
+S:"Noisette|Fumé",A:"Poire|Miel|Fleurs blanches|Pêche / Abricot",P:"Cire d'abeille|Herbes aromatiques|Acacia / Tilleul|Ananas / Mangue",
+d:"Blanc de garde du Sud : texture cireuse, noisette et fumée sans élevage en fût.",
+k:"Noisette et fumé naturels, fraîcheur préservée.",
+x:[["meursault","Meursault : boisé, beurre."],["hermitage_blanc","Marsanne : acidité plus basse."]],
+m:"Poulpe, pâtes aux fruits de mer, volaille",sv:"10-12 °C",gd:"3-12 ans"},
+{id:"etna_blanc",n:"Etna Bianco",g:"Carricante",r:"Sicile",p:"Italie",c:"blanc",f:1,te:["citron"],ro:"1",ac:"45",al:"23",co:"23",
+S:"Fumé|Iode / Salin",A:"Citron|Pomme verte|Pierre à fusil / Silex",P:"Herbes aromatiques|Pétrole / Hydrocarbure|Fleurs blanches|Fenouil / Anis",
+d:"Blanc volcanique d'altitude : tension, sel et fumée.",
+k:"Un « Chablis volcanique » avec une pointe fumée.",
+x:[["chablis","Chablis : plus crayeux, moins fumé."],["assyrtiko","Assyrtiko : bien plus puissant et alcoolisé."]],
+m:"Espadon, fruits de mer crus",sv:"9-11 °C",gd:"3-10 ans"},
+{id:"albarino",n:"Albariño (Rías Baixas)",g:"Albariño",r:"Galice",p:"Espagne",c:"blanc",f:3,te:["citron"],ro:"1",ac:"45",al:"3",co:"23",
+S:"Iode / Salin|Pêche / Abricot",A:"Pamplemousse|Fleurs blanches|Citron|Melon",P:"Amande|Poire|Fruit de la passion|Craie / Pierre mouillée",
+d:"Blanc atlantique vif et parfumé, à finale saline.",
+k:"Pêche + sel + forte acidité.",
+x:[["vermentino","Vermentino : plus herbacé et amer."],["godello","Godello : plus rond, moins aromatique."],["muscadet","Muscadet : beaucoup plus neutre."]],
+m:"Poulpe à la galicienne, coquillages, sushi",sv:"8-10 °C",gd:"1-5 ans"},
+{id:"verdejo",n:"Rueda Verdejo",g:"Verdejo",r:"Castille",p:"Espagne",c:"blanc",f:2,te:["citron"],ro:"1",ac:"34",al:"34",co:"23",
+S:"Fenouil / Anis|Herbe fraîche",A:"Pamplemousse|Melon|Amande",P:"Buis / Asperge|Fruit de la passion|Pêche / Abricot|Citron vert",
+d:"Aromatique et herbacé, finale amère caractéristique.",
+k:"Entre Sauvignon et Vermentino : fenouil, herbe, amertume.",
+x:[["sb_nz","Marlborough : intensité très supérieure."],["sancerre","Sancerre : acidité plus haute, silex."]],
+m:"Tapas, asperges, poisson frit",sv:"7-9 °C",gd:"1-3 ans"},
+{id:"godello",n:"Godello (Valdeorras / Bierzo)",g:"Godello",r:"Galice / León",p:"Espagne",c:"blanc",f:1,te:["citron","or"],ro:"12",ac:"34",al:"34",co:"34",
+S:"Pomme mûre|Craie / Pierre mouillée",A:"Citron|Poire|Fumé|Fenouil / Anis",P:"Noisette|Pain grillé / Toast|Pêche / Abricot|Brioche / Levain (Lies)",
+d:"Blanc de montagne texturé, souvent élevé sur lies : le « Chardonnay » de Galice.",
+k:"Matière et minéralité avec peu d'exubérance.",
+x:[["albarino","Albariño : plus aromatique et acide."],["maconnais","Chardonnay : plus beurré."]],
+m:"Merlu, volaille, riz aux fruits de mer",sv:"10-12 °C",gd:"2-8 ans"},
+{id:"rioja_blanc",n:"Rioja blanc élevé (Reserva)",g:"Viura",r:"Rioja",p:"Espagne",c:"blanc",f:1,te:["or"],ro:"23",ac:"34",al:"3",co:"34",
+S:"Noix de coco / Aneth|Cire d'abeille",A:"Vanille|Noisette|Miel|Pomme mûre",P:"Noix|Caramel / Café|Thé / Tisane|Orange confite / Marmelade",
+d:"Style traditionnel : long élevage en chêne, patine oxydative et grande longévité.",
+k:"Chêne américain sur un blanc évolué mais encore frais.",
+x:[["chard_cal","Californie : fruit tropical, plus d'alcool."],["vin_jaune","Vin Jaune : voile, curry, bien plus puissant."]],
+m:"Jambon ibérique, poulet à l'ail, champignons",sv:"11-13 °C",gd:"10-30 ans"},
+{id:"vinho_verde",n:"Vinho Verde",g:"Loureiro, Alvarinho",r:"Minho",p:"Portugal",c:"blanc",f:2,te:["citron"],ro:"1",ac:"5",al:"12",co:"1",su:"12",
+S:"Citron vert",A:"Pomme verte|Citron|Fleurs blanches",P:"Pamplemousse|Melon|Iode / Salin",
+d:"Très léger, mordant et perlant, à boire dans l'année.",
+k:"Perlant + faible alcool + acidité maximale.",
+x:[["muscadet","Muscadet : plus de lies et un peu plus d'alcool."],["riesling_mosel","Mosel : sucre net et pétrole."]],
+m:"Sardines grillées, morue, apéritif",sv:"6-8 °C",gd:"1-2 ans"},
+{id:"gruner",n:"Grüner Veltliner",g:"Grüner Veltliner",r:"Wachau / Kamptal",p:"Autriche",c:"blanc",f:3,te:["citron"],ro:"1",ac:"45",al:"23",co:"23",
+S:"Poivre blanc",A:"Citron vert|Pomme verte|Herbe fraîche|Buis / Asperge|Pamplemousse",P:"Craie / Pierre mouillée|Pêche / Abricot|Miel|Fumé",
+d:"Vif et épicé ; les Smaragd de Wachau sont puissants et de garde.",
+k:"Le poivre blanc, avec un côté radis ou lentille verte.",
+x:[["sancerre","Sauvignon : plus aromatique, pas de poivre."],["riesling_alsace","Riesling : floral et pétrolé."]],
+m:"Wiener Schnitzel, asperges, cuisine végétale",sv:"9-11 °C",gd:"2-10 ans"},
+{id:"furmint",n:"Furmint sec de Tokaj",g:"Furmint",r:"Tokaj",p:"Hongrie",c:"blanc",f:1,te:["citron","or"],ro:"12",ac:"45",al:"34",co:"34",
+S:"Fumé|Poire",A:"Citron|Pomme verte|Pierre à fusil / Silex",P:"Miel|Coing|Safran / Botrytis|Gingembre / Épices douces",
+d:"Volcanique, nerveux et dense.",
+k:"Acidité de Chenin et fumée volcanique.",
+x:[["savennieres","Chenin : cire et laine mouillée."],["etna_blanc","Etna : plus léger et salin."]],
+m:"Porc, poisson d'eau douce, paprika doux",sv:"10-12 °C",gd:"3-10 ans"},
+{id:"assyrtiko",n:"Assyrtiko de Santorin",g:"Assyrtiko",r:"Santorin",p:"Grèce",c:"blanc",f:2,te:["citron"],ro:"1",ac:"5",al:"45",co:"34",
+S:"Iode / Salin",A:"Citron|Pierre à fusil / Silex|Craie / Pierre mouillée|Pamplemousse",P:"Fumé|Cire d'abeille|Poire|Miel",
+d:"Paradoxe volcanique : très mûr, très alcoolisé et pourtant d'une acidité fulgurante.",
+k:"Acidité 5 ET alcool élevé ET sel : combinaison rarissime.",
+x:[["chablis","Chablis : moins d'alcool."],["etna_blanc","Etna : plus léger."]],
+m:"Poulpe grillé, fava, poisson entier",sv:"10-12 °C",gd:"3-15 ans"},
+{id:"torrontes",n:"Torrontés",g:"Torrontés",r:"Salta (Cafayate)",p:"Argentine",c:"blanc",f:2,te:["citron"],ro:"1",ac:"23",al:"34",co:"23",
+S:"Rose|Raisin frais / Muscaté",A:"Litchi|Pêche / Abricot|Fleur d'oranger|Melon",P:"Citron|Fleurs blanches|Gingembre / Épices douces",
+d:"Parfum muscaté exubérant, bouche sèche et assez légère grâce à l'altitude.",
+k:"Sent le Gewurz, se boit comme un blanc sec léger.",
+x:[["gewurz","Gewurz : gras, plus doux, plus alcoolisé."],["muscat_alsace","Muscat : plus léger."]],
+m:"Empanadas, cuisine épicée, ceviche",sv:"8-10 °C",gd:"1-3 ans"}
+);
+
+// ===== ORANGE (macération pelliculaire), DOUX, MUTÉS =====
+WINES.push(
+{id:"orange_georgie",n:"Vin orange de Géorgie (Qvevri)",g:"Rkatsiteli",r:"Kakhétie",p:"Géorgie",c:"blanc",o:1,f:1,te:["ambre"],ro:"23",ac:"34",al:"34",co:"34",ta:"34",
+S:"Thé / Tisane|Fruits secs / Raisin sec",A:"Orange confite / Marmelade|Noix|Pomme mûre|Miel",P:"Pomme blette|Gingembre / Épices douces|Herbes aromatiques|Curry / Fenugrec",
+d:"Blanc vinifié comme un rouge, plusieurs mois sur peaux et rafles en jarre enterrée.",
+k:"Couleur ambrée ET tannins nets : un blanc qui accroche les gencives.",
+x:[["orange_ribolla","Frioul : tannins plus fins, fruit plus frais."],["amontillado","Amontillado : muté, aucun tannin."]],
+m:"Khachapuri, agneau, cuisine aux noix et épices",sv:"13-15 °C",gd:"5-15 ans"},
+{id:"orange_ribolla",n:"Ribolla Gialla de macération",g:"Ribolla Gialla",r:"Collio / Brda",p:"Italie / Slovénie",c:"blanc",o:1,f:1,te:["ambre","or"],ro:"23",ac:"34",al:"34",co:"34",ta:"23",
+S:"Orange confite / Marmelade|Thé / Tisane",A:"Pêche / Abricot|Miel|Herbes aromatiques|Amande",P:"Safran / Botrytis|Cire d'abeille|Fruits secs / Raisin sec|Noix|Fumé",
+d:"Macération longue à la mode frioulane : écorce d'orange, tisane, structure tannique.",
+k:"Agrume confit et thé avec une trame tannique.",
+x:[["orange_georgie","Géorgie : plus tannique et plus oxydatif."],["sauternes","Sauternes : liquoreux, sans tannin."]],
+m:"Charcuteries, risotto au safran, fromages affinés",sv:"12-14 °C",gd:"5-15 ans"},
+
+{id:"sauternes",n:"Sauternes / Barsac",g:"Sémillon, Sauvignon",r:"Bordeaux",p:"France",c:"blanc",f:3,te:["or","ambre"],ro:"23",ac:"34",al:"34",co:"5",su:"4",
+S:"Safran / Botrytis|Orange confite / Marmelade",A:"Pêche / Abricot|Miel|Vanille|Ananas / Mangue",P:"Cire d'abeille|Caramel / Café|Pain grillé / Toast|Gingembre / Épices douces|Fruits secs / Raisin sec",
+d:"Pourriture noble et élevage en fût : marmelade, safran, miel, grande onctuosité.",
+k:"Liquoreux riche en alcool, botrytis et vanille du fût.",
+x:[["tokaji","Tokaji : acidité bien plus tranchante, moins d'alcool."],["layon","Layon : Chenin, coing, pas de bois."]],
+m:"Roquefort, foie gras, tarte aux abricots",sv:"8-10 °C",gd:"10-50 ans"},
+{id:"layon",n:"Coteaux du Layon / Quarts de Chaume",g:"Chenin",r:"Anjou (Loire)",p:"France",c:"blanc",f:2,te:["or"],ro:"2",ac:"45",al:"23",co:"34",su:"34",
+S:"Coing|Miel",A:"Pomme mûre|Orange confite / Marmelade|Safran / Botrytis|Pêche / Abricot",P:"Cire d'abeille|Ananas / Mangue|Laine mouillée / Lanoline|Fruits secs / Raisin sec",
+d:"Chenin passerillé ou botrytisé, tenu par une acidité vive.",
+k:"Coing confit et fraîcheur, sans boisé.",
+x:[["sauternes","Sauternes : vanille, plus d'alcool, acidité moindre."],["jurancon_moelleux","Jurançon : plus exotique."]],
+m:"Tarte Tatin, fromages bleus, foie gras",sv:"8-10 °C",gd:"10-40 ans"},
+{id:"jurancon_moelleux",n:"Jurançon moelleux",g:"Petit Manseng, Gros Manseng",r:"Sud-Ouest (Béarn)",p:"France",c:"blanc",f:2,te:["or"],ro:"2",ac:"45",al:"34",co:"34",su:"3",
+S:"Fruit de la passion|Ananas / Mangue",A:"Miel|Pêche / Abricot|Coing|Orange confite / Marmelade",P:"Gingembre / Épices douces|Vanille|Pamplemousse|Fruits secs / Raisin sec",
+d:"Raisins passerillés sur pied : exotisme confit et acidité vibrante.",
+k:"Passion et ananas confits avec une salivation forte.",
+x:[["layon","Layon : coing et pomme plutôt qu'exotique."],["gewurz_vt","Gewurz : acidité basse, litchi."]],
+m:"Foie gras, brebis, dessert à l'ananas",sv:"8-10 °C",gd:"5-20 ans"},
+{id:"riesling_tba",n:"Riesling Auslese / BA / TBA",g:"Riesling",r:"Allemagne",p:"Allemagne",c:"blanc",f:2,te:["or","ambre"],ro:"23",ac:"5",al:"1",co:"45",su:"4",
+S:"Pétrole / Hydrocarbure|Safran / Botrytis",A:"Miel|Citron vert|Pêche / Abricot|Orange confite / Marmelade",P:"Fruits secs / Raisin sec|Ananas / Mangue|Caramel / Café|Thé / Tisane",
+d:"Concentration extrême, très peu d'alcool, acidité qui illumine le sucre.",
+k:"Liquoreux à moins de 11° avec une acidité maximale.",
+x:[["tokaji","Tokaji : notes oxydatives et de thé, plus ample."],["icewine","Icewine : fruit pur sans botrytis."]],
+m:"Se suffit à lui-même ; tarte au citron, fruits jaunes",sv:"8-10 °C",gd:"20-50 ans et plus"},
+{id:"gewurz_vt",n:"Gewurztraminer Vendanges Tardives / SGN",g:"Gewurztraminer",r:"Alsace",p:"France",c:"blanc",f:1,te:["or"],ro:"23",ac:"12",al:"34",co:"5",su:"34",
+S:"Litchi|Rose",A:"Miel|Gingembre / Épices douces|Orange confite / Marmelade|Ananas / Mangue",P:"Safran / Botrytis|Fruits secs / Raisin sec|Clou de girofle|Fumé",
+d:"La version confite du Gewurz : capiteux, épicé, très riche.",
+k:"Litchi et rose confits, acidité faible.",
+x:[["muscat_vdn","Muscat muté : raisin frais, chaleur d'alcool."],["jurancon_moelleux","Jurançon : acidité vive."]],
+m:"Munster, desserts exotiques, foie gras",sv:"9-11 °C",gd:"10-30 ans"},
+{id:"tokaji",n:"Tokaji Aszú",g:"Furmint, Hárslevelű",r:"Tokaj",p:"Hongrie",c:"blanc",f:2,te:["ambre","or"],ro:"3",ac:"5",al:"12",co:"45",su:"4",
+S:"Orange confite / Marmelade|Thé / Tisane",A:"Safran / Botrytis|Fruits secs / Raisin sec|Miel|Pêche / Abricot",P:"Caramel / Café|Pain grillé / Toast|Gingembre / Épices douces|Coing|Fumé",
+d:"Baies botrytisées macérées dans un vin de base : abricot sec, thé, acidité spectaculaire.",
+k:"Douceur massive tranchée par une acidité extrême, teinte ambrée.",
+x:[["sauternes","Sauternes : plus d'alcool, moins d'acidité."],["vin_santo","Vin Santo : plus oxydatif et chaud."]],
+m:"Foie gras, strudel aux abricots, bleus",sv:"10-12 °C",gd:"20-50 ans"},
+{id:"icewine",n:"Eiswein / Icewine",g:"Vidal, Riesling",r:"Niagara / Allemagne",p:"Canada / Allemagne",c:"blanc",f:2,te:["or"],ro:"2",ac:"45",al:"12",co:"45",su:"4",
+S:"Ananas / Mangue",A:"Pêche / Abricot|Miel|Litchi|Poire",P:"Citron|Orange confite / Marmelade|Caramel / Café|Pomme mûre",
+d:"Raisins pressés gelés : fruit concentré d'une grande pureté, sans botrytis.",
+k:"Sucre intense au fruit « frais », sans safran ni champignon.",
+x:[["riesling_tba","TBA : botrytis, pétrole."],["sauternes","Sauternes : botrytis, bois, plus d'alcool."]],
+m:"Desserts aux fruits, fromages persillés",sv:"7-9 °C",gd:"5-15 ans"},
+{id:"vin_paille",n:"Vin de paille",g:"Savagnin, Chardonnay, Poulsard",r:"Jura",p:"France",c:"blanc",f:1,te:["ambre","or"],ro:"3",ac:"34",al:"45",co:"45",su:"4",
+S:"Fruits secs / Raisin sec|Figue / Pruneau",A:"Orange confite / Marmelade|Caramel / Café|Miel|Noix",P:"Coing|Gingembre / Épices douces",
+d:"Raisins séchés plusieurs mois puis longuement élevés.",
+k:"Raisin sec et orange confite sans botrytis ni mutage.",
+x:[["px","PX : presque noir, acidité quasi nulle."],["vin_santo","Vin Santo : notes plus oxydatives."]],
+m:"Dessert au chocolat blanc, foie gras, bleu de Gex",sv:"10-12 °C",gd:"10-40 ans"},
+{id:"vin_santo",n:"Vin Santo",g:"Trebbiano, Malvasia",r:"Toscane",p:"Italie",c:"blanc",f:1,te:["ambre"],ro:"3",ac:"34",al:"45",co:"45",su:"34",
+S:"Noix|Fruits secs / Raisin sec",A:"Caramel / Café|Miel|Orange confite / Marmelade|Amande",P:"Vanille|Thé / Tisane|Clou de girofle",
+d:"Raisins passerillés élevés des années en petits fûts non ouillés.",
+k:"Noix + raisin sec + douceur variable.",
+x:[["tokaji","Tokaji : acidité supérieure, botrytis."],["oloroso","Oloroso : muté et plus sec."]],
+m:"Cantucci, pecorino, desserts aux noix",sv:"12-14 °C",gd:"10-30 ans"},
+
+{id:"fino",n:"Xérès Fino / Manzanilla",g:"Palomino",r:"Jerez / Sanlúcar",p:"Espagne",c:"blanc",st:"mute",f:2,te:["citron","or"],ro:"1",ac:"12",al:"5",co:"12",
+S:"Pomme blette|Iode / Salin",A:"Amande|Brioche / Levain (Lies)",P:"Noix|Herbes aromatiques|Craie / Pierre mouillée|Citron",
+d:"Élevé sous voile de flor : sec à l'extrême, salin, aux notes d'amande et de levain.",
+k:"Pâle, très sec, acidité BASSE, mais alcool marqué (15°).",
+x:[["vin_jaune","Vin Jaune : acidité élevée, curry."],["amontillado","Amontillado : ambré, noisette."]],
+m:"Olives, jambon ibérique, crevettes",sv:"6-8 °C",gd:"À boire dès l'achat"},
+{id:"amontillado",n:"Xérès Amontillado",g:"Palomino",r:"Jerez",p:"Espagne",c:"blanc",st:"mute",f:1,te:["ambre"],ro:"2",ac:"23",al:"5",co:"34",
+S:"Noisette|Noix",A:"Caramel / Café|Amande|Iode / Salin",P:"Orange confite / Marmelade|Pain grillé / Toast|Curry / Fenugrec|Fruits secs / Raisin sec",
+d:"Débute sous voile puis s'oxyde : sec, complexe, noisetté.",
+k:"Ambré mais SEC, avec un reste de salinité de flor.",
+x:[["oloroso","Oloroso : plus gras et rond, sans trace de levures."],["madere","Madère : acidité bien plus élevée."]],
+m:"Consommé, champignons, fromages vieux",sv:"12-14 °C",gd:"Très stable"},
+{id:"oloroso",n:"Xérès Oloroso",g:"Palomino",r:"Jerez",p:"Espagne",c:"blanc",st:"mute",f:2,te:["ambre"],ro:"3",ac:"23",al:"5",co:"45",su:"12",
+S:"Noix|Caramel / Café",A:"Fruits secs / Raisin sec|Noix de coco / Aneth|Orange confite / Marmelade",P:"Clou de girofle|Vanille|Figue / Pruneau|Pain grillé / Toast",
+d:"Élevage oxydatif intégral : puissant, ample, brun acajou.",
+k:"Noix et caramel, gras, finale sèche malgré une impression de douceur.",
+x:[["amontillado","Amontillado : plus fin et salin."],["px","PX : liquoreux et noir."]],
+m:"Joue de bœuf, gibier, mimolette vieille",sv:"13-15 °C",gd:"Très stable"},
+{id:"px",n:"Pedro Ximénez",g:"Pedro Ximénez",r:"Jerez / Montilla-Moriles",p:"Espagne",c:"blanc",st:"mute",f:2,te:["ambre"],ro:"3",ac:"12",al:"5",co:"5",su:"4",
+S:"Fruits secs / Raisin sec|Figue / Pruneau",A:"Caramel / Café",P:"Orange confite / Marmelade|Noix|Clou de girofle|Réglisse",
+d:"Raisins séchés au soleil : sirupeux, presque noir, jusqu'à plusieurs centaines de grammes de sucre.",
+k:"Texture de sirop et goût de raisin sec.",
+x:[["rutherglen","Rutherglen : muscaté, moins noir."],["porto_tawny","Tawny : moins sucré, fruits rouges secs et noix."]],
+m:"Glace vanille (versé dessus), chocolat, bleus",sv:"12-14 °C",gd:"Des décennies"},
+{id:"muscat_vdn",n:"Muscat de Beaumes-de-Venise / Rivesaltes",g:"Muscat",r:"Rhône / Roussillon",p:"France",c:"blanc",st:"mute",f:2,te:["citron","or"],ro:"12",ac:"23",al:"5",co:"4",su:"4",
+S:"Raisin frais / Muscaté|Fleur d'oranger",A:"Pêche / Abricot|Rose|Litchi",P:"Miel|Orange confite / Marmelade|Citron|Melon",
+d:"Vin doux naturel jeune : le raisin frais concentré, muté pour garder son sucre.",
+k:"Muscat croquant + douceur + chaleur de l'alcool.",
+x:[["moscato_asti","Moscato d'Asti : pétillant, 5° seulement."],["rutherglen","Rutherglen : brun, rancio."]],
+m:"Desserts aux fruits, melon, apéritif",sv:"7-9 °C",gd:"1-3 ans"},
+{id:"rutherglen",n:"Rutherglen Muscat",g:"Muscat",r:"Victoria",p:"Australie",c:"blanc",st:"mute",f:1,te:["ambre"],ro:"3",ac:"23",al:"5",co:"5",su:"4",
+S:"Fruits secs / Raisin sec|Rose",A:"Caramel / Café|Orange confite / Marmelade|Figue / Pruneau",P:"Noix|Thé / Tisane|Cacao / Chocolat",
+d:"Muscat muté et longuement vieilli en climat chaud : rancio, raisin sec, rose fanée.",
+k:"Aussi dense qu'un PX mais avec un parfum muscaté.",
+x:[["px","PX : plus noir, sans parfum floral."],["muscat_vdn","Beaumes : jeune, pâle et frais."]],
+m:"Chocolat, pudding, fromages forts",sv:"12-14 °C",gd:"Très stable"},
+{id:"madere",n:"Madère",g:"Sercial, Verdelho, Boal, Malvasia",r:"Madère",p:"Portugal",c:"blanc",st:"mute",f:1,te:["ambre"],ro:"23",ac:"5",al:"5",co:"34",su:"24",
+S:"Caramel / Café|Orange confite / Marmelade",A:"Noix|Fruits secs / Raisin sec|Fumé",P:"Curry / Fenugrec|Miel|Amande|Iode / Salin",
+d:"Chauffé et oxydé volontairement : indestructible, du demi-sec au très doux selon le cépage.",
+k:"Rancio caramélisé avec une acidité fulgurante : signature unique parmi les mutés.",
+x:[["oloroso","Oloroso : acidité basse."],["tokaji","Tokaji : non muté, alcool faible."]],
+m:"Soupe à l'oignon, desserts au café, fromages",sv:"13-15 °C",gd:"Plus d'un siècle"},
+{id:"porto_tawny",n:"Porto Tawny (10 / 20 ans)",g:"Touriga, Tinta Roriz",r:"Douro",p:"Portugal",c:"rouge",st:"mute",f:2,te:["grenat"],ro:"12",ac:"23",al:"5",co:"45",su:"4",ta:"23",
+S:"Noix / Rancio|Caramel / Toffee",A:"Figue|Pruneau / Raisin sec|Orange sanguine / Zeste",P:"Café / Moka|Cannelle / Épices douces|Vanille|Fraise",
+d:"Long élevage oxydatif en petits fûts : tuilé, noisetté, soyeux.",
+k:"Robe tuilée + douceur + 20° + noix.",
+x:[["porto_ruby","Ruby / Vintage : violet-noir, fruit frais, tannique."],["banyuls","Banyuls : plus de cacao, Grenache."]],
+m:"Crème brûlée, tarte aux noix, fromages à pâte dure",sv:"12-14 °C",gd:"Prêt à boire"},
+{id:"porto_ruby",n:"Porto Ruby / LBV / Vintage",g:"Touriga, Tinta Roriz",r:"Douro",p:"Portugal",c:"rouge",st:"mute",f:2,te:["pourpre","rubis"],ro:"3",ac:"23",al:"5",co:"5",su:"4",ta:"45",
+S:"Mûre / Myrtille|Kirsch / Cerise à l'eau-de-vie",A:"Cassis|Réglisse|Cacao / Chocolat|Violette",P:"Poivre noir|Menthol / Eucalyptus|Fruits cuits / Confiture|Garrigue / Thym",
+d:"Muté tôt et protégé de l'oxygène : fruit noir massif, tannins puissants.",
+k:"Noir, doux, brûlant et tannique à la fois.",
+x:[["banyuls","Banyuls : moins tannique, plus méditerranéen."],["recioto","Recioto : moins alcoolisé, non muté."]],
+m:"Stilton, fondant au chocolat",sv:"14-16 °C",gd:"Vintage : 20-50 ans"},
+{id:"banyuls",n:"Banyuls / Maury doux",g:"Grenache",r:"Roussillon",p:"France",c:"rouge",st:"mute",f:2,te:["rubis","grenat"],ro:"23",ac:"23",al:"5",co:"45",su:"4",ta:"34",
+S:"Cacao / Chocolat|Pruneau / Raisin sec",A:"Figue|Kirsch / Cerise à l'eau-de-vie|Café / Moka|Fruits cuits / Confiture",P:"Noix / Rancio|Garrigue / Thym|Caramel / Toffee|Tabac",
+d:"Vin doux naturel de Grenache, du style fruité (rimage) au rancio.",
+k:"Chocolat et pruneau, douceur chaleureuse, tannins modérés.",
+x:[["porto_ruby","Porto : plus alcoolisé et tannique."],["porto_tawny","Tawny : plus noisette et caramel."]],
+m:"Chocolat noir, canard aux figues",sv:"13-15 °C",gd:"5-30 ans"}
+);
+
+// ===== EFFERVESCENTS ET ROSÉS =====
+WINES.push(
+{id:"champagne_brut",n:"Champagne brut sans année",g:"Pinot noir, Chardonnay, Meunier",r:"Champagne",p:"France",c:"blanc",st:"effervescent",f:3,te:["citron","or"],ro:"1",ac:"45",al:"23",co:"23",su:"12",
+S:"Brioche / Levain (Lies)|Craie / Pierre mouillée",A:"Pomme verte|Citron|Pain grillé / Toast|Pomme mûre",P:"Noisette|Fleurs blanches|Poire|Miel",
+d:"Seconde fermentation en bouteille et assemblage de plusieurs années : tension, autolyse, bulle fine.",
+k:"Acidité élevée + brioche + finale crayeuse.",
+x:[["cremant","Crémant : élevage plus court, fruit plus simple."],["cava","Cava : acidité plus douce, notes terreuses."],["franciacorta","Franciacorta : fruit plus mûr."]],
+m:"Apéritif, huîtres, volaille, parmesan",sv:"8-10 °C",gd:"1-5 ans"},
+{id:"champagne_bdb",n:"Champagne Blanc de Blancs",g:"Chardonnay",r:"Côte des Blancs",p:"France",c:"blanc",st:"effervescent",f:2,te:["citron"],ro:"1",ac:"5",al:"23",co:"12",su:"1",
+S:"Craie / Pierre mouillée|Citron",A:"Fleurs blanches|Pomme verte|Brioche / Levain (Lies)|Iode / Salin",P:"Noisette|Pain grillé / Toast|Beurre / Crème (Malo)|Poire",
+d:"Pur Chardonnay : ciselé, floral, crayeux.",
+k:"Verticalité et agrume, corps aérien.",
+x:[["champagne_brut","Brut d'assemblage : plus de fruit rouge et de rondeur."],["franciacorta","Franciacorta : plus tendre."]],
+m:"Coquillages, sashimi, caviar",sv:"8-10 °C",gd:"3-15 ans"},
+{id:"champagne_mill",n:"Champagne millésimé / évolué",g:"Pinot noir, Chardonnay",r:"Champagne",p:"France",c:"blanc",st:"effervescent",f:2,te:["or"],ro:"2",ac:"45",al:"23",co:"34",su:"1",
+S:"Pain grillé / Toast|Champignon",A:"Brioche / Levain (Lies)|Noisette|Miel|Caramel / Café",P:"Fruits secs / Raisin sec|Orange confite / Marmelade|Fumé|Cire d'abeille",
+d:"Longues années sur lies : profondeur grillée, sous-bois, matière.",
+k:"Or soutenu, toast et champignon, acidité toujours présente.",
+x:[["champagne_brut","Sans année : plus vif et primaire."]],
+m:"Homard, volaille truffée, comté",sv:"10-12 °C",gd:"10-30 ans"},
+{id:"cremant",n:"Crémant (Loire, Bourgogne, Alsace, Limoux)",g:"Chardonnay, Chenin, Pinot",r:"Diverses régions",p:"France",c:"blanc",st:"effervescent",f:3,te:["citron"],ro:"1",ac:"45",al:"23",co:"2",su:"12",
+S:"Pomme verte",A:"Citron|Fleurs blanches|Poire|Brioche / Levain (Lies)",P:"Pomme mûre|Miel|Noisette|Coing",
+d:"Méthode traditionnelle avec un élevage sur lies plus court qu'en Champagne.",
+k:"Bulle fine, fruit net, autolyse discrète.",
+x:[["champagne_brut","Champagne : brioche et craie plus profondes."],["prosecco","Prosecco : plus fruité, moins vif, sans lies."]],
+m:"Apéritif, poissons, desserts peu sucrés",sv:"7-9 °C",gd:"1-3 ans"},
+{id:"prosecco",n:"Prosecco",g:"Glera",r:"Vénétie / Frioul",p:"Italie",c:"blanc",st:"effervescent",f:3,te:["citron"],ro:"1",ac:"34",al:"2",co:"12",su:"12",
+S:"Poire|Melon",A:"Pomme verte|Fleurs blanches|Pêche / Abricot",P:"Chèvrefeuille|Citron|Litchi",
+d:"Seconde fermentation en cuve close : fruit frais et floral, bulle plus grosse.",
+k:"Poire et melon, aucune note de brioche.",
+x:[["cremant","Crémant : bulle plus fine, plus d'acidité."],["moscato_asti","Moscato : doux, muscaté, 5°."]],
+m:"Spritz, antipasti, fruits",sv:"6-8 °C",gd:"À boire jeune"},
+{id:"cava",n:"Cava",g:"Macabeo, Xarel-lo, Parellada",r:"Penedès",p:"Espagne",c:"blanc",st:"effervescent",f:2,te:["citron","or"],ro:"1",ac:"34",al:"2",co:"23",
+S:"Herbes aromatiques",A:"Pomme mûre|Citron|Pain grillé / Toast|Amande",P:"Fumé|Brioche / Levain (Lies)|Coing|Champignon",
+d:"Méthode traditionnelle méditerranéenne, souvent très sèche.",
+k:"Note terreuse / herbacée et acidité modérée.",
+x:[["champagne_brut","Champagne : acidité plus haute, craie."]],
+m:"Tapas, paella, jambon",sv:"6-8 °C",gd:"1-5 ans"},
+{id:"franciacorta",n:"Franciacorta",g:"Chardonnay, Pinot noir",r:"Lombardie",p:"Italie",c:"blanc",st:"effervescent",f:1,te:["citron","or"],ro:"1",ac:"34",al:"3",co:"23",
+S:"Pêche / Abricot|Brioche / Levain (Lies)",A:"Citron|Noisette|Pain grillé / Toast",P:"Pomme mûre|Amande|Miel",
+d:"La grande méthode traditionnelle italienne, au fruit mûr et crémeux.",
+k:"Autolyse de Champagne sur un fruit plus solaire.",
+x:[["champagne_brut","Champagne : plus tendu et crayeux."]],
+m:"Risotto, poissons, culatello",sv:"8-10 °C",gd:"2-8 ans"},
+{id:"clairette_die",n:"Clairette de Die (méthode ancestrale)",g:"Muscat, Clairette",r:"Drôme",p:"France",c:"blanc",st:"effervescent",f:1,te:["citron"],ro:"1",ac:"23",al:"1",co:"12",su:"3",
+S:"Raisin frais / Muscaté|Litchi",A:"Rose|Pêche / Abricot|Fleurs blanches",P:"Miel|Poire",
+d:"Bulles douces, muscatées et peu alcoolisées.",
+k:"Très proche du Moscato, un peu plus pétillant.",
+x:[["moscato_asti","Moscato d'Asti : bulle plus légère, fleur d'oranger."]],
+m:"Desserts aux fruits, brioche",sv:"6-8 °C",gd:"À boire jeune"},
+{id:"moscato_asti",n:"Moscato d'Asti",g:"Muscat",r:"Piémont",p:"Italie",c:"blanc",st:"effervescent",f:2,te:["citron"],ro:"1",ac:"23",al:"1",co:"12",su:"34",
+S:"Raisin frais / Muscaté|Fleur d'oranger",A:"Pêche / Abricot|Poire|Rose",P:"Miel|Melon|Gingembre / Épices douces",
+d:"Frizzante doux d'environ 5,5° : le raisin à l'état pur.",
+k:"Perlant, très doux, quasiment pas d'alcool.",
+x:[["clairette_die","Clairette de Die : mousse plus vive."],["prosecco","Prosecco : sec, non muscaté."]],
+m:"Panettone, salade de fruits",sv:"6-8 °C",gd:"À boire jeune"},
+{id:"champagne_rose",n:"Champagne / Crémant rosé",g:"Pinot noir, Chardonnay",r:"Champagne et autres",p:"France",c:"rose",st:"effervescent",f:2,te:["saumon","peche"],ro:"12",ac:"45",al:"23",co:"23",su:"12",
+S:"Framboise|Brioche / Levain (Lies)",A:"Fraise|Groseille / Canneberge|Craie / Pierre mouillée",P:"Pain grillé / Toast|Orange / Zeste|Rose",
+d:"Rosé d'assemblage ou de saignée, vineux et frais.",
+k:"Fruits rouges sur autolyse, sec.",
+x:[["cerdon","Cerdon : doux, léger en alcool, fraise éclatante."]],
+m:"Saumon, canard rosé, desserts aux fraises peu sucrés",sv:"8-10 °C",gd:"1-8 ans"},
+{id:"cerdon",n:"Bugey-Cerdon",g:"Gamay, Poulsard",r:"Bugey",p:"France",c:"rose",st:"effervescent",f:1,te:["framboise"],ro:"23",ac:"34",al:"1",co:"12",su:"23",
+S:"Fraise|Bonbon anglais",A:"Framboise|Cerise fraîche",P:"Rose|Groseille / Canneberge",
+d:"Méthode ancestrale : rosé vif, doux et à peine 8°.",
+k:"Rose soutenu, sucré, très peu d'alcool.",
+x:[["champagne_rose","Champagne rosé : sec et plus alcoolisé."],["brachetto","Brachetto : plus rouge, parfum de rose."]],
+m:"Tarte aux fraises, goûter",sv:"6-8 °C",gd:"À boire jeune"},
+{id:"lambrusco",n:"Lambrusco",g:"Lambrusco",r:"Émilie-Romagne",p:"Italie",c:"rouge",st:"effervescent",f:2,te:["pourpre"],ro:"23",ac:"45",al:"12",co:"23",su:"13",ta:"23",
+S:"Cerise aigre / Griotte|Violette",A:"Mûre / Myrtille|Fraise|Prune / Quetsche",P:"Amande amère|Terre humide|Framboise",
+d:"Rouge pétillant, du sec (secco) au doux (amabile).",
+k:"Mousse violette et acidité mordante.",
+x:[["brachetto","Brachetto : plus pâle, toujours doux, rose."]],
+m:"Charcuteries, lasagnes, parmesan",sv:"10-12 °C",gd:"À boire jeune"},
+{id:"brachetto",n:"Brachetto d'Acqui",g:"Brachetto",r:"Piémont",p:"Italie",c:"rouge",st:"effervescent",f:1,te:["rubis"],ro:"12",ac:"23",al:"1",co:"12",su:"34",ta:"12",
+S:"Rose fanée|Fraise",A:"Framboise|Pivoine",P:"Violette|Cerise fraîche",
+d:"Rouge clair, doux et mousseux au parfum de rose.",
+k:"Rose et fraise, très sucré, alcool minime.",
+x:[["lambrusco","Lambrusco : plus sombre et acide."]],
+m:"Desserts aux fruits rouges, chocolat au lait",sv:"8-10 °C",gd:"À boire jeune"},
+
+{id:"provence_rose",n:"Côtes de Provence rosé",g:"Grenache, Cinsault, Syrah",r:"Provence",p:"France",c:"rose",f:3,te:["peche"],ro:"1",ac:"34",al:"3",co:"12",
+S:"Pêche / Abricot|Pamplemousse",A:"Melon|Fraise|Herbes aromatiques|Fleurs blanches",P:"Fenouil / Anis|Iode / Salin|Groseille / Canneberge|Orange / Zeste",
+d:"Pressurage direct : très pâle, sec, délicat.",
+k:"Couleur pétale très claire et fruit discret agrume-pêche.",
+x:[["bandol_rose","Bandol : plus dense, épicé, de garde."],["pinot_rose","Pinot : acidité plus haute, fruit rouge acidulé."]],
+m:"Salade niçoise, grillades de poisson, légumes",sv:"8-10 °C",gd:"1-2 ans"},
+{id:"bandol_rose",n:"Bandol rosé",g:"Mourvèdre, Grenache, Cinsault",r:"Provence",p:"France",c:"rose",f:1,te:["peche","saumon"],ro:"1",ac:"34",al:"34",co:"34",
+S:"Gingembre / Épices douces|Fenouil / Anis",A:"Pêche / Abricot|Orange / Zeste|Herbes aromatiques",P:"Poivre blanc|Iode / Salin|Fraise|Miel",
+d:"Rosé de gastronomie, structuré et épicé.",
+k:"Pâle mais étonnamment dense et long.",
+x:[["provence_rose","Provence : plus léger."],["tavel","Tavel : couleur bien plus soutenue."]],
+m:"Bouillabaisse, agneau aux herbes",sv:"10-12 °C",gd:"2-6 ans"},
+{id:"tavel",n:"Tavel",g:"Grenache, Cinsault",r:"Rhône Sud",p:"France",c:"rose",f:2,te:["framboise","saumon"],ro:"23",ac:"23",al:"45",co:"34",
+S:"Cerise fraîche|Gingembre / Épices douces",A:"Fraise|Framboise|Herbes aromatiques",P:"Orange / Zeste|Poivre blanc|Miel",
+d:"Rosé soutenu, vineux et chaleureux.",
+k:"Presque un rouge léger : couleur, alcool et épices.",
+x:[["navarre_rose","Navarre : plus fruité et acidulé."],["provence_rose","Provence : très pâle."]],
+m:"Charcuteries, cuisine épicée, grillades",sv:"10-12 °C",gd:"1-4 ans"},
+{id:"pinot_rose",n:"Sancerre / Marsannay rosé",g:"Pinot noir",r:"Loire / Bourgogne",p:"France",c:"rose",f:2,te:["peche","saumon"],ro:"1",ac:"45",al:"23",co:"12",
+S:"Groseille / Canneberge",A:"Framboise|Fraise|Craie / Pierre mouillée",P:"Pamplemousse|Rose|Cerise fraîche",
+d:"Rosé tendu de climat frais.",
+k:"Fruit rouge acidulé et acidité vive.",
+x:[["provence_rose","Provence : plus rond, pêche et melon."]],
+m:"Saumon, charcuteries, chèvre",sv:"9-11 °C",gd:"1-3 ans"},
+{id:"anjou_rose",n:"Rosé / Cabernet d'Anjou",g:"Cabernet franc, Grolleau",r:"Anjou",p:"France",c:"rose",f:2,te:["saumon","framboise"],ro:"2",ac:"34",al:"12",co:"2",su:"23",
+S:"Fraise|Poivron vert",A:"Framboise|Bonbon anglais|Rose",P:"Melon|Groseille / Canneberge|Poivre blanc",
+d:"Rosé tendre à demi-sec, frais.",
+k:"Sucre léger + acidité + soupçon de poivron.",
+x:[["white_zin","White Zinfandel : plus simple, moins acide."]],
+m:"Melon, cuisine sucrée-salée, desserts aux fruits",sv:"8-10 °C",gd:"1-3 ans"},
+{id:"navarre_rose",n:"Rosado de Navarre / Rioja",g:"Grenache",r:"Navarre",p:"Espagne",c:"rose",f:2,te:["framboise"],ro:"23",ac:"23",al:"34",co:"3",
+S:"Framboise|Fraise",A:"Cerise fraîche|Bonbon anglais",P:"Herbes aromatiques|Poivre blanc|Orange / Zeste",
+d:"Saignée colorée, très fruitée.",
+k:"Rose vif et fruit rouge juteux.",
+x:[["tavel","Tavel : plus alcoolisé et épicé."]],
+m:"Chorizo, pizza, grillades",sv:"8-10 °C",gd:"1-2 ans"},
+{id:"bordeaux_clairet",n:"Bordeaux rosé / Clairet",g:"Merlot, Cabernet",r:"Bordeaux",p:"France",c:"rose",f:1,te:["framboise","saumon"],ro:"23",ac:"34",al:"3",co:"23",
+S:"Cerise fraîche|Poivron vert",A:"Framboise|Fraise|Groseille / Canneberge",P:"Fleurs blanches|Rose|Vanille",
+d:"Entre rosé et rouge léger.",
+k:"Fruit rouge et touche végétale de Cabernet.",
+x:[["anjou_rose","Anjou : sucre perceptible."]],
+m:"Grillades, charcuteries, salades composées",sv:"9-11 °C",gd:"1-2 ans"},
+{id:"white_zin",n:"White Zinfandel / Blush",g:"Primitivo / Zinfandel",r:"Californie",p:"États-Unis",c:"rose",f:2,te:["saumon"],ro:"12",ac:"23",al:"12",co:"12",su:"23",
+S:"Bonbon anglais|Melon",A:"Fraise|Pêche / Abricot",P:"Orange / Zeste|Framboise|Vanille",
+d:"Rosé doux, peu alcoolisé, immédiat.",
+k:"Sucre évident et fruit « bonbon ».",
+x:[["anjou_rose","Anjou : acidité plus vive, note végétale."]],
+m:"Apéritif, plats légèrement épicés",sv:"6-8 °C",gd:"À boire jeune"},
+{id:"cerasuolo",n:"Cerasuolo d'Abruzzo",g:"Montepulciano",r:"Abruzzes",p:"Italie",c:"rose",f:1,te:["framboise"],ro:"3",ac:"34",al:"34",co:"3",
+S:"Cerise fraîche|Orange / Zeste",A:"Fraise|Herbes aromatiques|Framboise",P:"Rose|Poivre blanc|Iode / Salin",
+d:"Rosé couleur cerise, savoureux et structuré.",
+k:"Couleur très soutenue, cerise nette.",
+x:[["tavel","Tavel : plus chaud, plus épicé."]],
+m:"Porchetta, soupe de poisson, pizza",sv:"10-12 °C",gd:"1-3 ans"}
+);
+
+// ===== ROUGES DE FRANCE =====
+WINES.push(
+{id:"bourgogne_pn",n:"Pinot Noir de Bourgogne",g:"Pinot noir",r:"Côte d'Or",p:"France",c:"rouge",f:3,te:["rubis","grenat"],ro:"1",ac:"45",al:"3",co:"23",ta:"23",
+S:"Sous-bois / Champignon|Cerise fraîche",A:"Framboise|Fraise|Pivoine|Terre humide",P:"Violette|Cannelle / Épices douces|Truffe|Cuir|Cerise aigre / Griotte|Fumée / Boisé fumé|Clou de girofle|Rose fanée",
+d:"Robe claire, acidité vive, tannins soyeux : la finesse et le terroir avant la puissance.",
+k:"Fruit rouge frais + sous-bois, matière légère mais persistance longue.",
+x:[["otago_pn","Nouveau Monde : plus coloré, alcool et fruit sucré."],["cru_beaujolais","Cru du Beaujolais : peu de sous-bois jeune, pivoine, tannins plus ronds."],["barolo","Nebbiolo : tannins massifs."],["etna_rouge","Etna : cendre, tannins plus fermes, alcool plus haut."]],
+m:"Volaille rôtie, bœuf bourguignon, époisses, champignons",sv:"15-16 °C",gd:"3-20 ans"},
+{id:"alsace_pn",n:"Pinot Noir d'Alsace / Sancerre rouge",g:"Pinot noir",r:"Alsace / Centre-Loire",p:"France",c:"rouge",f:2,te:["rubis"],ro:"1",ac:"45",al:"23",co:"12",ta:"12",
+S:"Cerise fraîche|Groseille / Canneberge",A:"Framboise|Fraise|Pivoine",P:"Fumée / Boisé fumé|Terre humide|Craie / Pierre mouillée|Poivre blanc",
+d:"Pinot septentrional, gouleyant et croquant.",
+k:"Très léger, acidulé, peu de bois.",
+x:[["bourgogne_pn","Côte d'Or : plus de profondeur et de tannins."],["beaujolais","Beaujolais : banane et bonbon."]],
+m:"Charcuteries, poisson grillé, lapin",sv:"13-15 °C",gd:"1-6 ans"},
+{id:"beaujolais",n:"Beaujolais / Beaujolais Nouveau",g:"Gamay",r:"Beaujolais",p:"France",c:"rouge",f:3,te:["pourpre"],ro:"12",ac:"45",al:"23",co:"12",ta:"12",
+S:"Banane / Bonbon anglais",A:"Fraise|Framboise|Pivoine|Cerise fraîche",P:"Violette|Cassis|Poivre blanc",
+d:"Macération carbonique ou semi-carbonique : fruit explosif, quasiment pas de tannins.",
+k:"Nez amylique (bonbon, banane) et robe violacée claire.",
+x:[["cru_beaujolais","Cru : plus de matière, moins de bonbon."],["valpolicella","Valpolicella : griotte et amande amère."]],
+m:"Charcuteries lyonnaises, volaille froide",sv:"12-14 °C",gd:"1-2 ans"},
+{id:"cru_beaujolais",n:"Cru du Beaujolais (Morgon, Moulin-à-Vent…)",g:"Gamay",r:"Beaujolais",p:"France",c:"rouge",f:2,te:["rubis","pourpre"],ro:"2",ac:"4",al:"3",co:"23",ta:"23",
+S:"Pivoine|Kirsch / Cerise à l'eau-de-vie",A:"Framboise|Cerise fraîche|Craie / Pierre mouillée|Prune / Quetsche",P:"Violette|Poivre noir|Terre humide|Sous-bois / Champignon",
+d:"Gamay de garde sur granite et schiste : floral, minéral, structuré. Avec l'âge, il « pinote ».",
+k:"Pivoine et kirsch sur une trame fraîche et pierreuse.",
+x:[["bourgogne_pn","Bourgogne : tannins plus fins, sous-bois."],["chinon","Cabernet franc : poivron et graphite."]],
+m:"Saucisson brioché, pintade, andouillette",sv:"14-15 °C",gd:"3-10 ans"},
+{id:"poulsard",n:"Poulsard du Jura",g:"Poulsard",r:"Jura",p:"France",c:"rouge",f:1,te:["rubis","grenat"],ro:"1",ac:"45",al:"23",co:"1",ta:"1",
+S:"Groseille / Canneberge|Terre humide",A:"Fraise|Rose fanée|Orange sanguine / Zeste",P:"Sous-bois / Champignon|Fumée / Boisé fumé|Cannelle / Épices douces",
+d:"Si pâle qu'on le prendrait pour un rosé, avec une note sauvage et réductrice.",
+k:"Robe pelure d'oignon, aucun tannin ou presque.",
+x:[["trousseau","Trousseau : plus coloré et poivré."],["alsace_pn","Pinot : plus de cerise et de couleur."]],
+m:"Charcuteries fumées, morteau",sv:"13-14 °C",gd:"2-8 ans"},
+{id:"trousseau",n:"Trousseau du Jura",g:"Trousseau",r:"Jura",p:"France",c:"rouge",f:1,te:["rubis"],ro:"1",ac:"34",al:"34",co:"23",ta:"23",
+S:"Poivre noir|Cerise aigre / Griotte",A:"Framboise|Terre humide|Violette",P:"Sous-bois / Champignon|Cannelle / Épices douces|Cuir",
+d:"Clair mais charnu et épicé.",
+k:"Poivre et griotte sous une robe légère.",
+x:[["poulsard","Poulsard : plus mince."],["bourgogne_pn","Pinot : moins poivré."]],
+m:"Gibier à plumes, morilles",sv:"14-15 °C",gd:"3-10 ans"},
+{id:"mondeuse",n:"Mondeuse de Savoie",g:"Mondeuse",r:"Savoie",p:"France",c:"rouge",f:1,te:["pourpre"],ro:"23",ac:"45",al:"23",co:"23",ta:"34",
+S:"Poivre noir|Violette",A:"Mûre / Myrtille|Cerise aigre / Griotte|Prune / Quetsche",P:"Réglisse|Terre humide|Olive noire",
+d:"Cousine alpine de la Syrah : poivrée, vive, colorée.",
+k:"Profil de Syrah avec une acidité de montagne et peu d'alcool.",
+x:[["crozes","Syrah : plus mûre, lard et olive."]],
+m:"Diots, civet, tomme",sv:"15-16 °C",gd:"3-10 ans"},
+{id:"medoc",n:"Médoc / Pauillac (Rive Gauche)",g:"Cabernet Sauvignon, Merlot",r:"Bordeaux",p:"France",c:"rouge",f:3,te:["rubis","grenat","pourpre"],ro:"3",ac:"34",al:"34",co:"45",ta:"45",
+S:"Cèdre / Boîte à cigare|Graphite / Mine de crayon",A:"Cassis|Tabac|Poivron vert|Pain grillé / Toast",P:"Cuir|Vanille|Menthol / Eucalyptus|Violette|Sous-bois / Champignon|Truffe|Café / Moka",
+d:"Ossature du Cabernet : tannins fermes, fraîcheur, cassis et cèdre ; longue garde.",
+k:"Cassis + cèdre/graphite, alcool mesuré, finale ferme et sèche.",
+x:[["napa_cab","Napa : fruit bien plus mûr, alcool, vanille."],["rive_droite","Rive droite : plus rond, prune."],["maipo","Chili : menthe, fruit plus doux."]],
+m:"Agneau de Pauillac, côte de bœuf",sv:"17-18 °C",gd:"8-40 ans"},
+{id:"rive_droite",n:"Saint-Émilion / Pomerol (Rive Droite)",g:"Merlot, Cabernet franc",r:"Bordeaux",p:"France",c:"rouge",f:3,te:["rubis","grenat"],ro:"23",ac:"3",al:"34",co:"4",ta:"34",
+S:"Prune / Quetsche|Truffe",A:"Cerise fraîche|Cacao / Chocolat|Vanille|Sous-bois / Champignon",P:"Violette|Tabac|Cuir|Réglisse|Mûre / Myrtille|Café / Moka|Terre humide",
+d:"Le Merlot en majesté : chair, rondeur, prune, évolution vers la truffe.",
+k:"Velouté avec une fraîcheur de Bordeaux, sans lourdeur.",
+x:[["medoc","Médoc : tannins plus stricts, cassis, cèdre."],["merlot_nm","Merlot du Nouveau Monde : plus sucré et alcoolisé."]],
+m:"Magret, entrecôte, plats aux champignons",sv:"16-18 °C",gd:"5-30 ans"},
+{id:"cahors",n:"Cahors",g:"Malbec",r:"Sud-Ouest",p:"France",c:"rouge",f:2,te:["pourpre"],ro:"3",ac:"34",al:"34",co:"45",ta:"45",
+S:"Encre / Fer|Prune / Quetsche",A:"Mûre / Myrtille|Réglisse|Terre humide",P:"Violette|Tabac|Truffe|Cuir|Cacao / Chocolat",
+d:"Le « vin noir » : tannique, terrien, plus austère que son cousin argentin.",
+k:"Noir, ferreux, tannins rustiques.",
+x:[["malbec_arg","Mendoza : fruit mûr, violette, tannins doux."],["madiran","Madiran : tannins encore plus massifs."]],
+m:"Cassoulet, confit de canard",sv:"17-18 °C",gd:"5-20 ans"},
+{id:"madiran",n:"Madiran",g:"Tannat",r:"Sud-Ouest",p:"France",c:"rouge",f:2,te:["pourpre","rubis"],ro:"3",ac:"34",al:"34",co:"45",ta:"5",
+S:"Mûre / Myrtille|Réglisse",A:"Cassis|Prune / Quetsche|Pain grillé / Toast",P:"Cacao / Chocolat|Tabac|Goudron / Bitume|Cannelle / Épices douces|Café / Moka",
+d:"Parmi les vins les plus tanniques au monde, taillé pour la garde.",
+k:"Les gencives se figent : tannins au maximum, fruit noir.",
+x:[["cahors","Cahors : tannins un cran dessous, note ferreuse."],["aglianico","Aglianico : acidité bien plus haute."]],
+m:"Cassoulet, daube, fromage de brebis",sv:"17-18 °C",gd:"5-25 ans"},
+{id:"fronton",n:"Fronton",g:"Négrette",r:"Sud-Ouest (Toulouse)",p:"France",c:"rouge",f:1,te:["pourpre"],ro:"2",ac:"23",al:"3",co:"23",ta:"23",
+S:"Violette|Réglisse",A:"Framboise|Mûre / Myrtille|Poivre noir",P:"Pivoine|Cassis",
+d:"Souple, floral et épicé.",
+k:"Bouquet de violette poivrée, bouche tendre.",
+x:[["malbec_arg","Malbec : bien plus dense."],["beaujolais","Beaujolais : plus acide."]],
+m:"Saucisse de Toulouse, grillades",sv:"14-16 °C",gd:"1-5 ans"},
+{id:"chinon",n:"Chinon / Bourgueil / Saumur-Champigny",g:"Cabernet franc",r:"Loire",p:"France",c:"rouge",f:3,te:["rubis","pourpre"],ro:"2",ac:"45",al:"23",co:"23",ta:"3",
+S:"Poivron vert|Graphite / Mine de crayon",A:"Framboise|Violette|Cassis",P:"Terre humide|Craie / Pierre mouillée|Tabac|Réglisse|Sous-bois / Champignon",
+d:"Frais, parfumé, tannins crayeux.",
+k:"Framboise + poivron + mine de crayon sur un corps moyen.",
+x:[["medoc","Médoc : plus puissant, boisé, cassis."],["carmenere","Carmenère : alcool et café, acidité basse."],["cru_beaujolais","Gamay : pas de végétal."]],
+m:"Rillons, volaille, légumes grillés",sv:"14-16 °C",gd:"2-15 ans"},
+{id:"rhone_nord",n:"Côte-Rôtie / Hermitage / Cornas",g:"Syrah",r:"Rhône Nord",p:"France",c:"rouge",f:3,te:["rubis","pourpre"],ro:"23",ac:"34",al:"34",co:"45",ta:"34",
+S:"Lardé / Fumé|Olive noire",A:"Poivre noir|Violette|Mûre / Myrtille|Sang / Viande crue",P:"Cassis|Cuir|Réglisse|Encre / Fer|Truffe|Framboise",
+d:"Syrah septentrionale : fraîche, poivrée, carnée, profonde.",
+k:"Poivre + lard fumé + olive, alcool modéré pour une telle intensité.",
+x:[["barossa","Barossa : confiture, chocolat, eucalyptus."],["crozes","Crozes : plus léger."],["bandol","Bandol : tannins plus massifs, gibier."]],
+m:"Gibier, agneau aux olives, canard",sv:"16-18 °C",gd:"7-30 ans"},
+{id:"crozes",n:"Crozes-Hermitage / Saint-Joseph",g:"Syrah",r:"Rhône Nord",p:"France",c:"rouge",f:2,te:["pourpre","rubis"],ro:"23",ac:"34",al:"3",co:"3",ta:"3",
+S:"Poivre noir|Violette",A:"Mûre / Myrtille|Framboise|Olive noire|Cassis",P:"Lardé / Fumé|Réglisse|Encre / Fer",
+d:"La Syrah du Nord en version fruitée et accessible.",
+k:"Poivre frais et violette, corps moyen.",
+x:[["rhone_nord","Grands crus : plus de densité et de lard."],["mondeuse","Mondeuse : plus acide et plus légère."]],
+m:"Grillades, terrine, saucisson",sv:"15-17 °C",gd:"2-10 ans"},
+{id:"cdp",n:"Châteauneuf-du-Pape",g:"Grenache, Syrah, Mourvèdre",r:"Rhône Sud",p:"France",c:"rouge",f:3,te:["rubis","grenat"],ro:"2",ac:"23",al:"45",co:"45",ta:"3",
+S:"Kirsch / Cerise à l'eau-de-vie|Garrigue / Thym",A:"Fraise|Fruits cuits / Confiture|Cuir|Réglisse",P:"Figue|Truffe|Pruneau / Raisin sec|Poivre noir|Cannelle / Épices douces",
+d:"Le Grenache solaire : chaleureux, soyeux, robe parfois peu dense.",
+k:"Alcool élevé, kirsch et garrigue, tannins ronds.",
+x:[["gigondas","Gigondas : plus ferme et frais."],["priorat","Priorat : noir, minéral, plus tannique."],["garnacha","Garnacha : plus simple, fruit rouge."]],
+m:"Daube, gibier, truffe",sv:"16-18 °C",gd:"5-20 ans"},
+{id:"gigondas",n:"Gigondas / Vacqueyras",g:"Grenache, Syrah",r:"Rhône Sud",p:"France",c:"rouge",f:2,te:["rubis","grenat"],ro:"23",ac:"23",al:"45",co:"45",ta:"34",
+S:"Garrigue / Thym|Poivre noir",A:"Fruits cuits / Confiture|Olive noire|Réglisse|Prune / Quetsche",P:"Cuir|Kirsch / Cerise à l'eau-de-vie|Terre humide",
+d:"Assemblage charpenté, plus terrien que Châteauneuf.",
+k:"Garrigue et épices avec des tannins accrocheurs.",
+x:[["cdp","Châteauneuf : plus soyeux."],["languedoc","Languedoc : proche, Syrah plus présente."]],
+m:"Sanglier, agneau, ratatouille",sv:"16-18 °C",gd:"4-15 ans"},
+{id:"cdr",n:"Côtes du Rhône",g:"Grenache, Syrah",r:"Rhône Sud",p:"France",c:"rouge",f:3,te:["rubis"],ro:"2",ac:"23",al:"34",co:"3",ta:"23",
+S:"Framboise|Poivre noir",A:"Cerise fraîche|Garrigue / Thym|Fraise",P:"Réglisse|Fruits cuits / Confiture|Olive noire",
+d:"Rond, fruité, épicé, à boire jeune.",
+k:"Profil sudiste simple et généreux.",
+x:[["gigondas","Crus : plus concentrés."],["garnacha","Garnacha : plus mûr."]],
+m:"Pizza, grillades, plats mijotés",sv:"15-16 °C",gd:"1-4 ans"},
+{id:"bandol",n:"Bandol rouge",g:"Mourvèdre",r:"Provence",p:"France",c:"rouge",f:2,te:["rubis","grenat"],ro:"3",ac:"3",al:"45",co:"45",ta:"45",
+S:"Sang / Viande crue|Garrigue / Thym",A:"Mûre / Myrtille|Cuir|Réglisse|Terre humide",P:"Olive noire|Écurie / Bretts|Truffe|Poivre noir|Cannelle / Épices douces",
+d:"Mourvèdre élevé au moins 18 mois : sauvage, carné, très tannique.",
+k:"Gibier et garrigue sur des tannins puissants.",
+x:[["rhone_nord","Syrah : plus fraîche, violette."],["monastrell","Jumilla : fruit plus confit."]],
+m:"Gibier, daube, agneau",sv:"17-18 °C",gd:"8-25 ans"},
+{id:"languedoc",n:"Languedoc (Pic Saint-Loup, Faugères…)",g:"Syrah, Grenache, Carignan",r:"Languedoc",p:"France",c:"rouge",f:2,te:["rubis","pourpre"],ro:"3",ac:"3",al:"45",co:"4",ta:"34",
+S:"Garrigue / Thym|Olive noire",A:"Mûre / Myrtille|Poivre noir|Réglisse|Fruits cuits / Confiture",P:"Lardé / Fumé|Cuir|Violette|Cacao / Chocolat",
+d:"Assemblages méditerranéens parfumés par le maquis.",
+k:"Herbes sèches et fruit noir mûr.",
+x:[["gigondas","Gigondas : Grenache plus dominant."],["bandol","Bandol : plus tannique et animal."]],
+m:"Agneau au romarin, grillades",sv:"16-18 °C",gd:"3-12 ans"}
+);
+
+// ===== ROUGES D'ITALIE, D'ESPAGNE ET DU PORTUGAL =====
+WINES.push(
+{id:"barolo",n:"Barolo / Barbaresco",g:"Nebbiolo",r:"Piémont",p:"Italie",c:"rouge",f:3,te:["grenat"],ro:"12",ac:"5",al:"45",co:"45",ta:"5",
+S:"Rose fanée|Goudron / Bitume",A:"Cerise aigre / Griotte|Truffe|Cuir",P:"Terre humide|Réglisse|Feuille de thé|Fraise|Menthol / Eucalyptus|Sous-bois / Champignon",
+d:"Robe claire et orangée mais structure colossale ; Barbaresco est un peu plus tendre.",
+k:"Le paradoxe visuel : pâle et tuilé AVEC acidité et tannins au maximum.",
+x:[["bourgogne_pn","Pinot : tannins fins."],["xinomavro","Xinomavro : tomate séchée et olive."],["brunello","Brunello : plus coloré, thé et tomate."]],
+m:"Truffe blanche, brasato, vieux parmesan",sv:"17-18 °C",gd:"10-40 ans"},
+{id:"barbera",n:"Barbera d'Asti / d'Alba",g:"Barbera",r:"Piémont",p:"Italie",c:"rouge",f:2,te:["pourpre","rubis"],ro:"23",ac:"5",al:"34",co:"3",ta:"12",
+S:"Cerise aigre / Griotte|Prune / Quetsche",A:"Mûre / Myrtille|Cerise fraîche",P:"Violette|Vanille|Réglisse|Terre humide|Poivre noir",
+d:"Couleur profonde, acidité très haute, tannins quasi absents.",
+k:"Sombre mais sans tannins, et extrêmement salivant.",
+x:[["dolcetto","Dolcetto : acidité basse, tannins présents."],["valpolicella","Valpolicella : bien plus pâle."]],
+m:"Pâtes à la tomate, charcuteries",sv:"15-16 °C",gd:"2-8 ans"},
+{id:"dolcetto",n:"Dolcetto",g:"Dolcetto",r:"Piémont",p:"Italie",c:"rouge",f:1,te:["pourpre"],ro:"3",ac:"23",al:"3",co:"3",ta:"34",
+S:"Amande amère|Mûre / Myrtille",A:"Prune / Quetsche|Réglisse|Violette",P:"Cerise fraîche|Café / Moka|Encre / Fer",
+d:"Vin quotidien violacé, sec, à la finale amère.",
+k:"Violet, tannique, peu acide, amande amère.",
+x:[["barbera","Barbera : inverse (acidité haute, tannins bas)."]],
+m:"Salumi, pizza, risotto",sv:"15-16 °C",gd:"1-4 ans"},
+{id:"valpolicella",n:"Valpolicella Classico",g:"Corvina",r:"Vénétie",p:"Italie",c:"rouge",f:2,te:["rubis"],ro:"12",ac:"45",al:"23",co:"12",ta:"12",
+S:"Cerise aigre / Griotte|Amande amère",A:"Cerise fraîche|Framboise",P:"Poivre noir|Origan / Herbes|Violette",
+d:"Léger, croquant, cerise et pointe amère.",
+k:"Griotte + amande amère dans un vin fluide.",
+x:[["beaujolais","Beaujolais : banane, aucune amertume."],["ripasso","Ripasso : plus riche, raisin sec."]],
+m:"Antipasti, pâtes, volaille",sv:"13-15 °C",gd:"1-4 ans"},
+{id:"ripasso",n:"Valpolicella Ripasso",g:"Corvina",r:"Vénétie",p:"Italie",c:"rouge",f:1,te:["rubis"],ro:"2",ac:"34",al:"4",co:"34",ta:"3",
+S:"Cerise aigre / Griotte|Pruneau / Raisin sec",A:"Kirsch / Cerise à l'eau-de-vie|Cacao / Chocolat|Amande amère",P:"Vanille|Réglisse|Tabac|Figue",
+d:"Valpolicella refermenté sur les marcs d'Amarone.",
+k:"Entre fraîcheur et raisin sec.",
+x:[["amarone","Amarone : plus concentré, alcool 15-16°."]],
+m:"Viandes braisées, fromages affinés",sv:"16-17 °C",gd:"3-10 ans"},
+{id:"amarone",n:"Amarone della Valpolicella",g:"Corvina",r:"Vénétie",p:"Italie",c:"rouge",f:2,te:["grenat","rubis"],ro:"3",ac:"34",al:"5",co:"5",ta:"34",su:"12",
+S:"Pruneau / Raisin sec|Kirsch / Cerise à l'eau-de-vie",A:"Figue|Cacao / Chocolat|Fruits cuits / Confiture|Amande amère",P:"Café / Moka|Tabac|Cuir|Cannelle / Épices douces|Noix / Rancio",
+d:"Raisins passerillés avant fermentation : monumental, chaleureux, finale amère.",
+k:"Raisin sec et cerise à l'alcool dans un vin sec de 15° et plus.",
+x:[["recioto","Recioto : franchement doux."],["primitivo","Primitivo : moins amer, acidité plus basse."]],
+m:"Gibier, joue braisée, parmesan",sv:"17-18 °C",gd:"10-30 ans"},
+{id:"recioto",n:"Recioto della Valpolicella",g:"Corvina",r:"Vénétie",p:"Italie",c:"rouge",f:1,te:["rubis","grenat"],ro:"3",ac:"34",al:"45",co:"5",ta:"34",su:"34",
+S:"Pruneau / Raisin sec|Cacao / Chocolat",A:"Kirsch / Cerise à l'eau-de-vie|Figue|Fruits cuits / Confiture",P:"Café / Moka|Cannelle / Épices douces|Violette",
+d:"Le rouge doux de passerillage, ancêtre de l'Amarone.",
+k:"Doux, tannique et non muté.",
+x:[["porto_ruby","Porto : muté, 20°."],["banyuls","Banyuls : muté."]],
+m:"Chocolat noir, bleus",sv:"15-16 °C",gd:"5-20 ans"},
+{id:"chianti",n:"Chianti Classico",g:"Sangiovese",r:"Toscane",p:"Italie",c:"rouge",f:3,te:["rubis","grenat"],ro:"2",ac:"45",al:"34",co:"3",ta:"34",
+S:"Cerise aigre / Griotte|Feuille de tomate",A:"Feuille de thé|Origan / Herbes|Prune / Quetsche|Terre humide",P:"Violette|Cuir|Tabac|Vanille|Orange sanguine / Zeste",
+d:"Nerveux, tannins fermes, griotte et herbes.",
+k:"Acidité haute + griotte + thé/tomate, corps moyen.",
+x:[["brunello","Brunello : plus ample et long."],["montepulciano","Montepulciano : plus sombre et rond."],["rioja","Rioja : vanille, coco."]],
+m:"Bistecca, ragù, pecorino",sv:"16-18 °C",gd:"3-15 ans"},
+{id:"brunello",n:"Brunello di Montalcino",g:"Sangiovese",r:"Toscane",p:"Italie",c:"rouge",f:2,te:["grenat","rubis"],ro:"2",ac:"45",al:"45",co:"45",ta:"45",
+S:"Feuille de thé|Cuir",A:"Cerise aigre / Griotte|Tabac|Figue|Origan / Herbes",P:"Terre humide|Truffe|Orange sanguine / Zeste|Cacao / Chocolat|Feuille de tomate",
+d:"Sangiovese puissant, longuement élevé.",
+k:"La signature du Sangiovese avec une ampleur de grand cru.",
+x:[["chianti","Chianti : plus léger."],["barolo","Barolo : rose et goudron, plus pâle."]],
+m:"Gibier, côte de veau, truffe",sv:"17-18 °C",gd:"10-30 ans"},
+{id:"bolgheri",n:"Super Toscan / Bolgheri",g:"Cabernet Sauvignon, Merlot",r:"Toscane (côte)",p:"Italie",c:"rouge",f:2,te:["rubis","pourpre"],ro:"3",ac:"34",al:"45",co:"45",ta:"4",
+S:"Cassis|Garrigue / Thym",A:"Cèdre / Boîte à cigare|Pain grillé / Toast|Tabac|Prune / Quetsche",P:"Vanille|Cacao / Chocolat|Graphite / Mine de crayon|Menthol / Eucalyptus|Origan / Herbes",
+d:"Cépages bordelais sous le soleil maritime toscan.",
+k:"Bordeaux plus mûr avec un accent de maquis.",
+x:[["medoc","Médoc : plus frais, moins alcoolisé."],["napa_cab","Napa : plus sucré, moins herbacé."]],
+m:"Bœuf grillé, agneau",sv:"17-18 °C",gd:"8-30 ans"},
+{id:"montepulciano",n:"Montepulciano d'Abruzzo",g:"Montepulciano",r:"Abruzzes",p:"Italie",c:"rouge",f:2,te:["pourpre","rubis"],ro:"3",ac:"3",al:"34",co:"34",ta:"3",
+S:"Prune / Quetsche|Origan / Herbes",A:"Cerise fraîche|Terre humide|Mûre / Myrtille",P:"Réglisse|Cacao / Chocolat|Tabac|Poivre noir",
+d:"Charnu, coloré, rustique et franc.",
+k:"Sombre et souple avec des herbes sèches.",
+x:[["chianti","Chianti : plus pâle et acide."],["nero_davola","Nero d'Avola : plus mûr."]],
+m:"Pâtes à la viande, grillades",sv:"16-17 °C",gd:"2-10 ans"},
+{id:"primitivo",n:"Primitivo di Manduria",g:"Primitivo / Zinfandel",r:"Pouilles",p:"Italie",c:"rouge",f:2,te:["pourpre","rubis"],ro:"3",ac:"23",al:"45",co:"45",ta:"3",su:"12",
+S:"Figue|Fruits cuits / Confiture",A:"Prune / Quetsche|Cacao / Chocolat|Réglisse|Pruneau / Raisin sec",P:"Tabac|Vanille|Cannelle / Épices douces|Mûre / Myrtille",
+d:"Opulent, solaire, parfois un reste de sucre.",
+k:"Confiture et figue, douceur apparente, acidité basse.",
+x:[["zinfandel","Zinfandel : fraise et chêne américain."],["amarone","Amarone : plus amer et frais."]],
+m:"Barbecue, plats épicés",sv:"16-18 °C",gd:"2-8 ans"},
+{id:"negroamaro",n:"Salice Salentino (Negroamaro)",g:"Negroamaro",r:"Pouilles",p:"Italie",c:"rouge",f:1,te:["rubis","grenat"],ro:"3",ac:"3",al:"4",co:"4",ta:"3",
+S:"Tabac|Amande amère",A:"Mûre / Myrtille|Fruits cuits / Confiture|Origan / Herbes",P:"Terre humide|Café / Moka|Réglisse|Cannelle / Épices douces",
+d:"« Noir et amer » : sombre, rôti, herbacé.",
+k:"Fruit cuit avec une amertume en finale.",
+x:[["primitivo","Primitivo : plus doux et alcoolisé."]],
+m:"Agneau, aubergines, fromages",sv:"16-18 °C",gd:"3-10 ans"},
+{id:"aglianico",n:"Taurasi (Aglianico)",g:"Aglianico",r:"Campanie / Basilicate",p:"Italie",c:"rouge",f:1,te:["rubis","pourpre"],ro:"3",ac:"5",al:"4",co:"45",ta:"5",
+S:"Cendre / Pierre chaude|Goudron / Bitume",A:"Cerise aigre / Griotte|Prune / Quetsche|Cuir|Terre humide",P:"Tabac|Café / Moka|Violette|Réglisse",
+d:"Le « Barolo du Sud » : volcanique, sombre, redoutablement structuré.",
+k:"Structure de Nebbiolo mais robe profonde.",
+x:[["barolo","Nebbiolo : pâle, rose."],["madiran","Madiran : acidité moindre."]],
+m:"Agneau, gibier, ragù",sv:"17-18 °C",gd:"10-30 ans"},
+{id:"nero_davola",n:"Nero d'Avola",g:"Nero d'Avola",r:"Sicile",p:"Italie",c:"rouge",f:2,te:["pourpre","rubis"],ro:"3",ac:"34",al:"4",co:"4",ta:"3",
+S:"Prune / Quetsche|Réglisse",A:"Mûre / Myrtille|Fruits cuits / Confiture|Cerise fraîche",P:"Cacao / Chocolat|Origan / Herbes|Tabac|Poivre noir",
+d:"Généreux et fruité, avec une fraîcheur préservée.",
+k:"Fruit noir mûr et réglisse.",
+x:[["montepulciano","Montepulciano : plus terrien."],["barossa","Shiraz : eucalyptus, plus puissant."]],
+m:"Caponata, thon, grillades",sv:"16-17 °C",gd:"2-8 ans"},
+{id:"etna_rouge",n:"Etna Rosso",g:"Nerello Mascalese",r:"Sicile",p:"Italie",c:"rouge",f:2,te:["rubis","grenat"],ro:"1",ac:"45",al:"4",co:"23",ta:"34",
+S:"Cendre / Pierre chaude|Groseille / Canneberge",A:"Cerise fraîche|Fraise|Rose fanée|Orange sanguine / Zeste",P:"Fumée / Boisé fumé|Origan / Herbes|Terre humide|Réglisse",
+d:"Rouge volcanique d'altitude, pâle, tendu et fumé.",
+k:"Entre Pinot et Nebbiolo, avec la cendre en signature.",
+x:[["bourgogne_pn","Pinot : tannins plus doux, pas de cendre."],["barolo","Barolo : structure bien supérieure."]],
+m:"Champignons, porc des Nebrodi, thon",sv:"15-17 °C",gd:"4-15 ans"},
+{id:"rioja",n:"Rioja Reserva",g:"Tempranillo",r:"Rioja",p:"Espagne",c:"rouge",f:3,te:["grenat","rubis"],ro:"2",ac:"34",al:"34",co:"34",ta:"3",
+S:"Noix de coco / Aneth|Vanille",A:"Fraise|Tabac|Cuir|Cerise fraîche|Prune / Quetsche",P:"Figue|Cannelle / Épices douces|Sous-bois / Champignon|Feuille de thé|Caramel / Toffee",
+d:"Long élevage en chêne américain : fruit rouge séché, coco, vanille, tannins polis.",
+k:"Le chêne américain (coco, aneth) sur un fruit déjà évolué.",
+x:[["ribera","Ribera : plus noir et tannique."],["chianti","Chianti : acidité plus haute, pas de coco."]],
+m:"Agneau de lait, jambon ibérique",sv:"16-18 °C",gd:"5-30 ans"},
+{id:"ribera",n:"Ribera del Duero / Toro",g:"Tempranillo",r:"Castille-et-León",p:"Espagne",c:"rouge",f:2,te:["pourpre","rubis"],ro:"3",ac:"3",al:"45",co:"45",ta:"45",
+S:"Mûre / Myrtille|Café / Moka",A:"Prune / Quetsche|Vanille|Tabac|Cacao / Chocolat",P:"Réglisse|Cuir|Graphite / Mine de crayon|Pain grillé / Toast",
+d:"Tempranillo d'altitude : dense, sombre, torréfié.",
+k:"Bien plus puissant que Rioja, fruit noir.",
+x:[["rioja","Rioja : fruit rouge, patine."],["priorat","Priorat : minéralité, kirsch."]],
+m:"Cochon de lait, bœuf maturé",sv:"17-18 °C",gd:"5-25 ans"},
+{id:"priorat",n:"Priorat",g:"Grenache, Carignan",r:"Catalogne",p:"Espagne",c:"rouge",f:2,te:["pourpre","rubis"],ro:"3",ac:"34",al:"45",co:"5",ta:"4",
+S:"Graphite / Mine de crayon|Kirsch / Cerise à l'eau-de-vie",A:"Mûre / Myrtille|Réglisse|Garrigue / Thym|Cendre / Pierre chaude",P:"Cacao / Chocolat|Figue|Violette|Encre / Fer",
+d:"Vieilles vignes sur ardoise (llicorella) : concentré et minéral.",
+k:"Puissance extrême avec une trame pierreuse.",
+x:[["cdp","Châteauneuf : plus pâle et doux."],["ribera","Ribera : café, vanille."]],
+m:"Gibier, viandes braisées",sv:"17-18 °C",gd:"6-25 ans"},
+{id:"garnacha",n:"Garnacha d'Aragon",g:"Grenache",r:"Campo de Borja / Calatayud",p:"Espagne",c:"rouge",f:2,te:["rubis","pourpre"],ro:"2",ac:"23",al:"45",co:"4",ta:"23",
+S:"Fraise|Fruits cuits / Confiture",A:"Framboise|Cerise fraîche|Cannelle / Épices douces|Kirsch / Cerise à l'eau-de-vie",P:"Réglisse|Garrigue / Thym|Poivre blanc|Vanille",
+d:"Fruit rouge mûr, rondeur et chaleur.",
+k:"Alcool élevé mais tannins doux et fraise confite.",
+x:[["cdp","Châteauneuf : plus complexe."],["zinfandel","Zinfandel : plus boisé."]],
+m:"Paella à la viande, tapas",sv:"15-17 °C",gd:"1-6 ans"},
+{id:"monastrell",n:"Jumilla (Monastrell)",g:"Mourvèdre",r:"Murcie",p:"Espagne",c:"rouge",f:1,te:["pourpre"],ro:"3",ac:"23",al:"45",co:"45",ta:"45",
+S:"Fruits cuits / Confiture|Sang / Viande crue",A:"Mûre / Myrtille|Cacao / Chocolat|Poivre noir",P:"Cuir|Garrigue / Thym|Réglisse|Figue",
+d:"Mourvèdre brûlant et charnu.",
+k:"Confit et animal à la fois.",
+x:[["bandol","Bandol : plus frais et structuré."]],
+m:"Grillades, ragoûts",sv:"16-18 °C",gd:"2-10 ans"},
+{id:"mencia",n:"Bierzo / Ribeira Sacra (Mencía)",g:"Mencía",r:"León / Galice",p:"Espagne",c:"rouge",f:1,te:["rubis","pourpre"],ro:"2",ac:"34",al:"34",co:"3",ta:"23",
+S:"Violette|Craie / Pierre mouillée",A:"Framboise|Cerise fraîche|Cerise aigre / Griotte",P:"Poivre noir|Graphite / Mine de crayon|Origan / Herbes|Réglisse",
+d:"Floral et minéral sur schiste.",
+k:"À mi-chemin entre Cabernet franc et Syrah fraîche.",
+x:[["chinon","Chinon : poivron."],["crozes","Syrah : plus de poivre et d'olive."]],
+m:"Porc, poulpe, légumes rôtis",sv:"15-16 °C",gd:"2-10 ans"},
+{id:"douro",n:"Douro rouge",g:"Touriga Nacional, Touriga Franca",r:"Douro",p:"Portugal",c:"rouge",f:2,te:["pourpre"],ro:"3",ac:"34",al:"45",co:"45",ta:"45",
+S:"Violette|Mûre / Myrtille",A:"Garrigue / Thym|Réglisse|Cassis|Graphite / Mine de crayon",P:"Cacao / Chocolat|Menthol / Eucalyptus|Vanille|Encre / Fer",
+d:"Les cépages du Porto en vin sec : floral, noir, structuré.",
+k:"Violette intense sur un vin massif.",
+x:[["malbec_arg","Malbec : tannins plus souples."],["porto_ruby","Porto : doux et muté."]],
+m:"Chevreau rôti, ragoûts",sv:"17-18 °C",gd:"5-20 ans"},
+{id:"baga",n:"Bairrada (Baga)",g:"Baga",r:"Bairrada",p:"Portugal",c:"rouge",f:1,te:["rubis","grenat"],ro:"2",ac:"5",al:"3",co:"34",ta:"45",
+S:"Cerise aigre / Griotte|Fumée / Boisé fumé",A:"Prune / Quetsche|Terre humide|Feuille de tomate",P:"Tabac|Sous-bois / Champignon|Cuir|Café / Moka",
+d:"Austère jeune, magnifique après quinze ans.",
+k:"Acidité et tannins maximaux avec un alcool modéré.",
+x:[["barolo","Barolo : alcool plus haut, rose."]],
+m:"Cochon de lait",sv:"16-18 °C",gd:"10-30 ans"}
+);
+
+// ===== ROUGES D'AILLEURS =====
+WINES.push(
+{id:"spatburgunder",n:"Spätburgunder (Pinot noir allemand)",g:"Pinot noir",r:"Ahr / Baden / Pfalz",p:"Allemagne",c:"rouge",f:1,te:["rubis"],ro:"1",ac:"45",al:"3",co:"23",ta:"23",
+S:"Fumée / Boisé fumé|Cerise aigre / Griotte",A:"Framboise|Cerise fraîche|Cannelle / Épices douces",P:"Sous-bois / Champignon|Vanille|Craie / Pierre mouillée",
+d:"Pinot précis, souvent marqué d'une touche fumée.",
+k:"Très proche de la Bourgogne, avec fruit net et fumé.",
+x:[["bourgogne_pn","Bourgogne : plus terrien."]],
+m:"Canard, gibier à plumes",sv:"15-16 °C",gd:"3-15 ans"},
+{id:"blaufrankisch",n:"Blaufränkisch",g:"Blaufränkisch",r:"Burgenland",p:"Autriche",c:"rouge",f:1,te:["pourpre","rubis"],ro:"23",ac:"45",al:"34",co:"3",ta:"3",
+S:"Mûre / Myrtille|Poivre noir",A:"Cerise aigre / Griotte|Craie / Pierre mouillée|Prune / Quetsche",P:"Violette|Réglisse|Encre / Fer",
+d:"Tendu, épicé, sombre.",
+k:"Fruit noir avec une acidité de blanc.",
+x:[["crozes","Syrah : olive et lard."],["zweigelt","Zweigelt : plus rond."]],
+m:"Goulash, canard",sv:"15-17 °C",gd:"3-15 ans"},
+{id:"zweigelt",n:"Zweigelt",g:"Zweigelt",r:"Autriche",p:"Autriche",c:"rouge",f:1,te:["pourpre"],ro:"2",ac:"34",al:"3",co:"23",ta:"2",
+S:"Cerise fraîche|Cannelle / Épices douces",A:"Framboise|Mûre / Myrtille",P:"Poivre noir|Violette",
+d:"Juteux et souple.",
+k:"Cerise éclatante, structure légère.",
+x:[["beaujolais","Gamay : bonbon et banane."]],
+m:"Saucisses, schnitzel",sv:"14-16 °C",gd:"1-5 ans"},
+{id:"xinomavro",n:"Naoussa (Xinomavro)",g:"Xinomavro",r:"Macédoine",p:"Grèce",c:"rouge",f:1,te:["grenat","rubis"],ro:"12",ac:"5",al:"34",co:"4",ta:"5",
+S:"Feuille de tomate|Olive noire",A:"Cerise aigre / Griotte|Rose fanée|Cuir",P:"Terre humide|Feuille de thé|Goudron / Bitume|Fraise",
+d:"Le cousin grec du Nebbiolo.",
+k:"Structure de Barolo avec tomate séchée et olive.",
+x:[["barolo","Barolo : goudron, truffe, plus alcoolisé."]],
+m:"Agneau au four, moussaka",sv:"17-18 °C",gd:"7-25 ans"},
+{id:"agiorgitiko",n:"Némée (Agiorgitiko)",g:"Agiorgitiko",r:"Péloponnèse",p:"Grèce",c:"rouge",f:1,te:["pourpre","rubis"],ro:"23",ac:"23",al:"34",co:"34",ta:"23",
+S:"Cannelle / Épices douces|Prune / Quetsche",A:"Cerise fraîche|Framboise|Origan / Herbes",P:"Vanille|Réglisse",
+d:"Velouté et épicé.",
+k:"Rondeur, épices douces, acidité modérée.",
+x:[["merlot_nm","Merlot : cacao, moins d'herbes."]],
+m:"Brochettes, plats à la tomate",sv:"15-17 °C",gd:"2-10 ans"},
+{id:"saperavi",n:"Saperavi",g:"Saperavi",r:"Kakhétie",p:"Géorgie",c:"rouge",f:1,te:["pourpre"],ro:"3",ac:"45",al:"34",co:"4",ta:"34",
+S:"Encre / Fer|Mûre / Myrtille",A:"Cassis|Prune / Quetsche|Poivre noir",P:"Tabac|Lardé / Fumé|Cacao / Chocolat|Cuir",
+d:"Cépage teinturier : noir d'encre, acide et sauvage.",
+k:"Opaque avec une acidité élevée.",
+x:[["madiran","Tannat : tannins bien plus forts."]],
+m:"Brochettes, aubergines aux noix",sv:"16-18 °C",gd:"5-20 ans"},
+{id:"oregon_pn",n:"Pinot Noir de l'Oregon",g:"Pinot noir",r:"Willamette Valley",p:"États-Unis",c:"rouge",f:2,te:["rubis"],ro:"12",ac:"34",al:"34",co:"23",ta:"23",
+S:"Framboise|Sous-bois / Champignon",A:"Cerise fraîche|Fraise|Cannelle / Épices douces",P:"Vanille|Pivoine|Terre humide|Clou de girofle",
+d:"Mi-chemin entre Bourgogne et Californie.",
+k:"Fruit plus mûr qu'en Bourgogne mais un côté forestier.",
+x:[["bourgogne_pn","Bourgogne : plus acide et austère."],["cal_pn","Californie : plus alcoolisée."]],
+m:"Saumon, canard",sv:"15-16 °C",gd:"3-12 ans"},
+{id:"cal_pn",n:"Pinot Noir de Californie",g:"Pinot noir",r:"Sonoma / Central Coast",p:"États-Unis",c:"rouge",f:2,te:["rubis"],ro:"2",ac:"23",al:"45",co:"34",ta:"23",
+S:"Fraise|Vanille",A:"Cerise fraîche|Framboise|Cannelle / Épices douces",P:"Fruits cuits / Confiture|Clou de girofle|Rose fanée|Pain grillé / Toast",
+d:"Généreux, sucré en apparence, boisé.",
+k:"Pinot au fruit confituré et à la vanille.",
+x:[["otago_pn","Otago : plus d'acidité et d'herbes."],["garnacha","Grenache : plus chaud, sans vanille."]],
+m:"Porc laqué, dinde",sv:"15-16 °C",gd:"2-10 ans"},
+{id:"otago_pn",n:"Pinot Noir de Central Otago",g:"Pinot noir",r:"Central Otago",p:"Nouvelle-Zélande",c:"rouge",f:2,te:["rubis","pourpre"],ro:"2",ac:"34",al:"45",co:"34",ta:"23",
+S:"Garrigue / Thym|Cerise fraîche",A:"Prune / Quetsche|Framboise|Violette|Clou de girofle",P:"Vanille|Pivoine|Réglisse|Mûre / Myrtille",
+d:"Pinot intense sous une lumière crue, au thym sauvage.",
+k:"Couleur et fruit soutenus avec une note de thym.",
+x:[["bourgogne_pn","Bourgogne : pâle, terrien."],["cal_pn","Californie : moins fraîche."]],
+m:"Agneau, magret",sv:"15-16 °C",gd:"3-12 ans"},
+{id:"napa_cab",n:"Cabernet Sauvignon de Napa",g:"Cabernet Sauvignon",r:"Napa Valley",p:"États-Unis",c:"rouge",f:3,te:["pourpre","rubis"],ro:"3",ac:"3",al:"45",co:"5",ta:"45",
+S:"Cassis|Cacao / Chocolat",A:"Mûre / Myrtille|Vanille|Cèdre / Boîte à cigare|Pain grillé / Toast",P:"Menthol / Eucalyptus|Café / Moka|Fruits cuits / Confiture|Tabac|Graphite / Mine de crayon",
+d:"Opulent, mûr, boisé neuf, tannins veloutés.",
+k:"Cassis liquoreux + chocolat + vanille + alcool élevé.",
+x:[["medoc","Médoc : plus strict et frais."],["maipo","Maipo : menthe, plus léger."],["bolgheri","Bolgheri : herbes méditerranéennes."]],
+m:"Entrecôte, côte de bœuf",sv:"17-18 °C",gd:"8-30 ans"},
+{id:"coonawarra",n:"Cabernet Sauvignon de Coonawarra",g:"Cabernet Sauvignon",r:"Coonawarra",p:"Australie",c:"rouge",f:2,te:["rubis","pourpre"],ro:"3",ac:"34",al:"34",co:"45",ta:"45",
+S:"Menthol / Eucalyptus|Cassis",A:"Cèdre / Boîte à cigare|Prune / Quetsche|Graphite / Mine de crayon",P:"Poivron vert|Vanille|Tabac|Cacao / Chocolat",
+d:"Sur Terra Rossa : eucalyptus et cassis pur, structure droite.",
+k:"La menthe rivalise avec le cassis.",
+x:[["maipo","Maipo : tannins plus souples."],["medoc","Médoc : pas d'eucalyptus."]],
+m:"Agneau à la menthe, bœuf",sv:"17-18 °C",gd:"5-25 ans"},
+{id:"maipo",n:"Cabernet Sauvignon du Maipo",g:"Cabernet Sauvignon",r:"Vallée du Maipo",p:"Chili",c:"rouge",f:2,te:["pourpre","rubis"],ro:"3",ac:"3",al:"34",co:"4",ta:"4",
+S:"Cassis|Menthol / Eucalyptus",A:"Poivron vert|Prune / Quetsche|Cèdre / Boîte à cigare|Vanille",P:"Cacao / Chocolat|Tabac|Graphite / Mine de crayon",
+d:"Fruit net et franc, touche mentholée et végétale.",
+k:"Cassis très pur, un peu de poivron et de menthe.",
+x:[["coonawarra","Coonawarra : plus tannique."],["carmenere","Carmenère : tannins plus doux, café."]],
+m:"Empanadas, asado",sv:"16-18 °C",gd:"3-15 ans"},
+{id:"merlot_nm",n:"Merlot du Nouveau Monde",g:"Merlot",r:"Washington / Chili / Californie",p:"États-Unis / Chili",c:"rouge",f:2,te:["rubis","pourpre"],ro:"23",ac:"23",al:"4",co:"34",ta:"23",
+S:"Prune / Quetsche|Cacao / Chocolat",A:"Mûre / Myrtille|Vanille|Cerise fraîche",P:"Café / Moka|Fruits cuits / Confiture|Menthol / Eucalyptus",
+d:"Souple, rond, chocolaté.",
+k:"Velouté sans arête, fruit noir doux.",
+x:[["rive_droite","Rive droite : plus frais et terrien."],["malbec_arg","Malbec : plus noir, violette."]],
+m:"Burger, volaille rôtie",sv:"16-17 °C",gd:"2-8 ans"},
+{id:"barossa",n:"Shiraz de Barossa",g:"Syrah",r:"Barossa Valley",p:"Australie",c:"rouge",f:3,te:["pourpre"],ro:"3",ac:"23",al:"45",co:"5",ta:"34",
+S:"Menthol / Eucalyptus|Fruits cuits / Confiture",A:"Mûre / Myrtille|Cacao / Chocolat|Poivre noir|Vanille",P:"Réglisse|Noix de coco / Aneth|Café / Moka|Lardé / Fumé|Prune / Quetsche",
+d:"Syrah de climat chaud : massive, sucrée en fruit, chêne marqué.",
+k:"Confiture de mûre + eucalyptus + alcool.",
+x:[["rhone_nord","Rhône : poivre, olive, fraîcheur."],["zinfandel","Zinfandel : fraise."]],
+m:"Barbecue, travers laqués",sv:"17-18 °C",gd:"5-20 ans"},
+{id:"malbec_arg",n:"Malbec de Mendoza",g:"Malbec",r:"Mendoza",p:"Argentine",c:"rouge",f:3,te:["pourpre"],ro:"3",ac:"23",al:"45",co:"45",ta:"34",
+S:"Violette|Mûre / Myrtille",A:"Prune / Quetsche|Cacao / Chocolat|Vanille",P:"Réglisse|Café / Moka|Fruits cuits / Confiture|Pain grillé / Toast",
+d:"Violacé, généreux, floral grâce à l'altitude, tannins doux.",
+k:"Robe violette presque noire + violette au nez.",
+x:[["cahors","Cahors : austère, ferreux."],["douro","Douro : plus tannique."]],
+m:"Asado, bœuf grillé",sv:"16-18 °C",gd:"3-15 ans"},
+{id:"carmenere",n:"Carmenère du Chili",g:"Carmenère",r:"Colchagua / Cachapoal",p:"Chili",c:"rouge",f:2,te:["pourpre","rubis"],ro:"3",ac:"23",al:"4",co:"4",ta:"3",
+S:"Poivron vert|Café / Moka",A:"Mûre / Myrtille|Cacao / Chocolat|Prune / Quetsche",P:"Poivre noir|Fumée / Boisé fumé|Feuille de tomate|Vanille",
+d:"Pyrazine et torréfaction sur un fruit mûr.",
+k:"Poivron ET maturité chaude.",
+x:[["chinon","Cabernet franc : acide et léger."],["maipo","Cabernet : tannins plus fermes."]],
+m:"Viandes aux poivrons, cuisine mexicaine",sv:"16-17 °C",gd:"2-8 ans"},
+{id:"pinotage",n:"Pinotage",g:"Pinotage",r:"Stellenbosch",p:"Afrique du Sud",c:"rouge",f:2,te:["rubis","pourpre"],ro:"23",ac:"3",al:"4",co:"4",ta:"34",
+S:"Lardé / Fumé|Goudron / Bitume",A:"Mûre / Myrtille|Fruits cuits / Confiture|Prune / Quetsche|Café / Moka",P:"Banane / Bonbon anglais|Cacao / Chocolat|Terre humide",
+d:"Croisement Pinot noir × Cinsault, fumé et parfois caoutchouteux.",
+k:"Fumée / Boisé fumé, caoutchouc brûlé et fruit cuit.",
+x:[["barossa","Shiraz : eucalyptus."],["rhone_nord","Syrah : poivre, olive, fraîcheur."]],
+m:"Braai, saucisses fumées",sv:"16-17 °C",gd:"3-10 ans"},
+{id:"zinfandel",n:"Zinfandel de Californie",g:"Primitivo / Zinfandel",r:"Lodi / Sonoma",p:"États-Unis",c:"rouge",f:3,te:["rubis","pourpre"],ro:"23",ac:"23",al:"45",co:"45",ta:"3",su:"12",
+S:"Fraise|Fruits cuits / Confiture",A:"Poivre noir|Vanille|Mûre / Myrtille|Cannelle / Épices douces",P:"Figue|Noix de coco / Aneth|Tabac|Pruneau / Raisin sec|Réglisse",
+d:"Confiture de fraise, épices, alcool redoutable.",
+k:"Fraise compotée + poivre + chêne américain.",
+x:[["primitivo","Primitivo : figue, plus terrien."],["barossa","Shiraz : plus noir."]],
+m:"Ribs, cuisine barbecue",sv:"16-17 °C",gd:"2-10 ans"}
+);
+
+// ===== MOTEUR DE DÉDUCTION =====
+const LABELS = {
+    ac: ['', 'faible', 'moyenne −', 'moyenne', 'moyenne +', 'élevée'],
+    ta: ['', 'très faibles', 'légers', 'moyens', 'fermes', 'massifs'],
+    al: ['', 'moins de 11°', '11 à 12,5°', '12,5 à 13,5°', '13,5 à 14,5°', 'plus de 14,5°'],
+    co: ['', 'très léger', 'léger', 'moyen', 'ample', 'puissant'],
+    su: ['', 'sec', 'demi-sec', 'moelleux', 'liquoreux'],
+    ro: ['', 'pâle', 'moyenne', 'profonde'],
+    te: { citron: 'citron / vert', or: 'or', ambre: 'ambré', peche: 'pêche très pâle', saumon: 'saumon', framboise: 'framboise vif', pourpre: 'pourpre', rubis: 'rubis', grenat: 'grenat / tuilé' }
+};
+const NOMS = { te: 'Teinte', ro: 'Intensité', su: 'Sucre', ac: 'Acidité', ta: 'Tannins', al: 'Alcool', co: 'Corps' };
+const POIDS = { su: 4, ac: 3, ta: 3, al: 2, ro: 2, te: 1.5, co: 1.5 };
+const HUES = { blanc: ['citron', 'or', 'ambre'], rose: ['peche', 'saumon', 'framboise'], rouge: ['pourpre', 'rubis', 'grenat'] };
+
+const plage = s => [Number(s[0]), Number(s[s.length - 1])];
+const milieu = r => (r[0] + r[1]) / 2;
+const sansAccent = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/œ/g, 'oe').replace(/’/g, "'");
+
+// Préparation des fiches
+WINES.forEach(w => {
+    w.st = w.st || 'tranquille';
+    w.range = { ac: plage(w.ac), al: plage(w.al), co: plage(w.co), ro: plage(w.ro), su: plage(w.su || '1'), ta: plage(w.ta || '1') };
+    w.sig = w.S.split('|'); w.typ = w.A.split('|'); w.pos = w.P.split('|');
+    w.tous = [...w.sig, ...w.typ, ...w.pos];
+    w.cepages = w.g.split(', ');
+});
+const BYID = Object.fromEntries(WINES.map(w => [w.id, w]));
+
+// Poids d'un arôme : plus il est rare dans sa couleur, plus il est discriminant
+const RARETE = {};
+['blanc', 'rose', 'rouge'].forEach(c => {
+    const vins = WINES.filter(w => w.c === c);
+    RARETE[c] = {};
+    AROMES[c].flatMap(g => g[1]).forEach(a => {
+        const df = vins.filter(w => w.tous.includes(a)).length;
+        RARETE[c][a] = Math.min(3, Math.max(0.7, Math.log((vins.length + 1) / (df + 1))));
+    });
+});
+
+const tanninsPertinents = obs => obs.c === 'rouge' || (obs.c === 'blanc' && obs.te === 'ambre');
+
+function criteresRenseignes(obs) {
+    return ['te', 'ro', 'su', 'ac', 'ta', 'al', 'co'].filter(k => obs[k] != null && (k !== 'ta' || tanninsPertinents(obs)));
+}
+
+// Compare une observation à la fiche : renvoie { fit 0..1, malus multiplicatif, ecart }
+function comparer(w, k, v) {
+    if (k === 'te') {
+        if (w.te.includes(v)) return { fit: 1, malus: 1, ecart: 0 };
+        const ordre = HUES[w.c];
+        const d = Math.min(...w.te.map(t => Math.abs(ordre.indexOf(t) - ordre.indexOf(v))));
+        return d === 1 ? { fit: 0.35, malus: 1, ecart: 1 } : { fit: 0, malus: 0.85, ecart: 2 };
+    }
+    const [lo, hi] = w.range[k];
+    const d = v < lo ? lo - v : v > hi ? v - hi : 0;
+    if (d === 0) return { fit: 1 - 0.04 * (hi - lo), malus: 1, ecart: 0 };
+    if (k === 'su') return d === 1 ? { fit: 0.4, malus: 0.92, ecart: 1 } : { fit: 0, malus: d === 2 ? 0.7 : 0.55, ecart: d };
+    if (k === 'ro') return d === 1 ? { fit: 0.35, malus: 1, ecart: 1 } : { fit: 0, malus: 0.85, ecart: 2 };
+    if (d === 1) return { fit: 0.5, malus: 1, ecart: 1 };
+    return d === 2 ? { fit: 0.12, malus: 0.88, ecart: 2 } : { fit: 0, malus: 0.7, ecart: d };
+}
+
+function evaluer(w, obs) {
+    let somme = 0, total = 0, malus = 1;
+    const ok = [], non = [];
+    criteresRenseignes(obs).forEach(k => {
+        const r = comparer(w, k, obs[k]);
+        somme += POIDS[k] * r.fit; total += POIDS[k]; malus *= r.malus;
+        (r.ecart === 0 ? ok : non).push(k);
+    });
+    const struct = total ? somme / total : null;
+
+    let sa = 0, ta = 0, bonus = 0;
+    const aOk = [], aNon = [];
+    obs.aromas.forEach(a => {
+        const p = RARETE[w.c][a] || 1;
+        const v = w.sig.includes(a) ? 1 : w.typ.includes(a) ? 0.85 : w.pos.includes(a) ? 0.6 : 0;
+        sa += p * v; ta += p;
+        if (v) aOk.push(a); else aNon.push(a);
+        if (v === 1) bonus += 0.06 * p / 3 + 0.01;
+    });
+    const nez = ta ? sa / ta : null;
+
+    let base;
+    if (nez === null) base = struct || 0;
+    else if (struct === null) base = nez;
+    else {
+        const part = Math.min(0.6, 0.3 + 0.07 * obs.aromas.length);
+        base = (1 - part) * struct + part * nez;
+    }
+    base *= malus;
+    const brut = nez === null ? base : base * 0.92 + Math.min(0.1, bonus);
+    return { w, brut, score: Math.min(99, Math.round(brut * 100)), ok, non, aOk, aNon };
+}
+
+function analyser(obs) {
+    return WINES
+        .filter(w => w.c === obs.c)
+        .filter(w => !obs.bulles || (obs.bulles === 'oui') === (w.st === 'effervescent'))
+        .map(w => evaluer(w, obs))
+        // à score égal, le classique passe devant la rareté
+        .sort((a, b) => b.score - a.score || b.w.f - a.w.f || b.brut - a.brut);
+}
+
+const nbIndices = obs => criteresRenseignes(obs).length + obs.aromas.length + (obs.bulles === 'oui' ? 1 : 0);
+const SEUIL_INDICES = 4; // en dessous, afficher un pourcentage serait trompeur
+
+function verdict(res, obs) {
+    const [a, b] = res;
+    const proches = res.filter(r => r.score >= a.score - 5).length;
+    if (nbIndices(obs) < SEUIL_INDICES) {
+        const compatibles = res.filter(r => r.score >= 85).length;
+        return { titre: 'Dossier encore mince', texte: `${compatibles} vin${compatibles > 1 ? 's' : ''} reste${compatibles > 1 ? 'nt' : ''} compatible${compatibles > 1 ? 's' : ''}. L'ordre ci-dessous n'est qu'indicatif : ajoutez des indices pour trancher.` };
+    }
+    if (a.score < 55) return { titre: 'Indices contradictoires', texte: 'Aucun profil ne colle vraiment. Revoyez le critère dont vous êtes le moins sûr, ou envisagez un vin hors base ou un défaut.' };
+    if (!b || a.score - b.score >= 7) return { titre: 'Piste nette', texte: `${a.w.n} se détache du peloton.` };
+    return { titre: 'Enquête serrée', texte: `${proches} suspect${proches > 1 ? 's' : ''} se tiennent en 5 points. Utilisez le départage ci-dessous.` };
+}
+
+function texteValeur(k, v) { return k === 'te' ? LABELS.te[v] : LABELS[k][v]; }
+function textePlage(w, k) {
+    if (k === 'te') return w.te.map(t => LABELS.te[t]).join(' ou ');
+    const [lo, hi] = w.range[k];
+    if (lo === hi) return LABELS[k][lo];
+    if (k === 'al') { // « 13,5° et plus » plutôt que deux tranches accolées
+        const bas = ['', '', '11', '12,5', '13,5', '14,5'], haut = ['', '11', '12,5', '13,5', '14,5'];
+        return hi === 5 ? `${bas[lo]}° et plus` : lo === 1 ? `jusqu'à ${haut[hi]}°` : `${bas[lo]} à ${haut[hi]}°`;
+    }
+    return `${LABELS[k][lo]} → ${LABELS[k][hi]}`;
+}
+
+// Ce qui sépare les deux premiers suspects
+function departager(a, b) {
+    const diffs = [];
+    ['su', 'ac', 'ta', 'al', 'co', 'ro', 'te'].forEach(k => {
+        if (k === 'ta' && a.c !== 'rouge' && !a.o && !b.o) return;
+        const differe = k === 'te'
+            ? !a.te.some(t => b.te.includes(t))
+            : Math.abs(milieu(a.range[k]) - milieu(b.range[k])) >= 1;
+        if (differe) diffs.push({ nom: NOMS[k], a: textePlage(a, k), b: textePlage(b, k) });
+    });
+    const propre = (x, y) => [...x.sig, ...x.typ].filter(t => !y.tous.includes(t)).slice(0, 3);
+    const notes = [];
+    a.x.forEach(([id, t]) => { if (id === b.id) notes.push(t); });
+    b.x.forEach(([id, t]) => { if (id === a.id) notes.push(t); });
+    return { diffs, seulA: propre(a, b), seulB: propre(b, a), notes };
+}
+
+// Critère non renseigné qui séparerait le mieux les suspects
+function prochaineQuestion(res, obs) {
+    const tete = res.filter(r => r.score >= res[0].score - 10).slice(0, 6);
+    if (tete.length < 2) return null;
+    let meilleur = null;
+    ['su', 'ac', 'ta', 'al', 'co', 'ro'].forEach(k => {
+        if (obs[k] != null || (k === 'ta' && !tanninsPertinents(obs))) return;
+        const vals = tete.map(r => milieu(r.w.range[k]));
+        const m = vals.reduce((s, v) => s + v, 0) / vals.length;
+        const ecart = Math.sqrt(vals.reduce((s, v) => s + (v - m) ** 2, 0) / vals.length) * (k === 'ro' ? 1.5 : 1);
+        if (ecart >= 0.5 && (!meilleur || ecart > meilleur.ecart)) meilleur = { k, nom: NOMS[k], ecart };
+    });
+    return meilleur;
+}
+
+function cepagesProbables(res) {
+    const vus = new Map();
+    res.filter(r => r.score >= res[0].score - 15).forEach(r => {
+        const g = r.w.cepages[0];
+        if (!vus.has(g)) vus.set(g, r.score);
+    });
+    return [...vus].slice(0, 3);
+}
+
+// ===== GESTION DU THÈME =====
+const lire = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const ecrire = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) { /* stockage indisponible */ } };
+const $ = id => document.getElementById(id);
+
+function libelleTheme(t) { return t === 'dark' ? 'Sombre 🌙' : t === 'light' ? 'Clair ☀️' : 'Auto 🌓'; }
+function initTheme() {
+    const saved = lire('sherlock-theme-v2');
+    if (saved) document.documentElement.setAttribute('data-theme', saved);
+    $('theme-btn').innerText = libelleTheme(saved);
+    updateMetaThemeColor();
+}
+function toggleTheme() {
+    const html = document.documentElement;
+    const current = html.getAttribute('data-theme');
+    const next = !current ? 'dark' : current === 'dark' ? 'light' : '';
+    if (next) html.setAttribute('data-theme', next); else html.removeAttribute('data-theme');
+    ecrire('sherlock-theme-v2', next);
+    $('theme-btn').innerText = libelleTheme(next);
+    updateMetaThemeColor();
+}
+function updateMetaThemeColor() {
+    const t = document.documentElement.getAttribute('data-theme');
+    const sombre = t === 'dark' || (!t && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    $('meta-theme-color').setAttribute('content', sombre ? '#0f0f0f' : '#fcfbf9');
+}
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', updateMetaThemeColor);
+
+// ===== MODES =====
+let mode = 'blind';
+function switchMode(m) {
+    mode = m;
+    $('btn-mode-blind').classList.toggle('active', m === 'blind');
+    $('btn-mode-encyclo').classList.toggle('active', m === 'encyclo');
+    $('mode-blind').style.display = m === 'blind' ? 'block' : 'none';
+    $('mode-encyclo').style.display = m === 'encyclo' ? 'block' : 'none';
+    $('nav-bar').style.display = m === 'blind' ? 'flex' : 'none';
+}
+
+// ===== ENQUÊTE =====
+const etatVide = () => ({ c: null, bulles: 'non', te: null, ro: null, su: null, ac: null, ta: null, al: null, co: null, aromas: [] });
+let obs = etatVide();
+let currentStep = 1;
+
+const OPTIONS = {
+    c: [['blanc', 'Blanc'], ['rose', 'Rosé'], ['rouge', 'Rouge']],
+    bulles: [['non', 'Tranquille'], ['oui', 'Effervescent 🫧']],
+    te: {
+        blanc: [['citron', 'Citron / Vert<br>(Jeune)'], ['or', 'Or<br>(Élevage/Mûr)'], ['ambre', 'Ambré<br>(Oxydatif/Orange)']],
+        rose: [['peche', 'Pêche<br>(Très pâle)'], ['saumon', 'Saumon<br>(Standard)'], ['framboise', 'Framboise<br>(Soutenu)']],
+        rouge: [['pourpre', 'Pourpre<br>(Très jeune)'], ['rubis', 'Rubis<br>(Standard)'], ['grenat', 'Grenat / Tuilé<br>(Évolué)']]
+    },
+    ro: [[1, 'Pâle'], [2, 'Moyenne'], [3, 'Profonde']],
+    su: [[1, 'Sec'], [2, 'Demi-sec<br><small>une pointe de sucre</small>'], [3, 'Moelleux'], [4, 'Liquoreux']],
+    ac: [[1, '1<br>Faible'], [2, '2<br>Moy. −'], [3, '3<br>Moyenne'], [4, '4<br>Moy. +'], [5, '5<br>Élevée']],
+    ta: [[1, '1<br>Très peu'], [2, '2<br>Légers'], [3, '3<br>Moyens'], [4, '4<br>Fermes'], [5, '5<br>Massifs']],
+    al: [[1, 'moins de<br>11°'], [2, '11 à<br>12,5°'], [3, '12,5 à<br>13,5°'], [4, '13,5 à<br>14,5°'], [5, 'plus de<br>14,5°']],
+    co: [[1, '1<br>Fluet'], [2, '2<br>Léger'], [3, '3<br>Moyen'], [4, '4<br>Ample'], [5, '5<br>Puissant']]
+};
+
+function remplirGrille(cle) {
+    const grid = $(`${cle}-grid`);
+    const liste = cle === 'te' ? OPTIONS.te[obs.c] || [] : OPTIONS[cle];
+    grid.innerHTML = liste.map(([v, label]) =>
+        `<button type="button" class="btn-radio${obs[cle] === v ? ' selected' : ''}" aria-pressed="${obs[cle] === v}" data-key="${cle}" data-val="${v}">${label}</button>`).join('');
+}
+
+function choisir(cle, valeur) {
+    // retoucher = désélectionner (sauf bulles : on les voit ou on ne les voit pas)
+    const nouveau = obs[cle] === valeur && cle !== 'bulles' ? null : valeur;
+    if (cle === 'c' && nouveau !== obs.c) { obs.te = null; obs.ta = null; obs.aromas = []; }
+    obs[cle] = nouveau;
+    remplirGrille(cle);
+    if (cle === 'c') { remplirGrille('te'); genererAromes(); }
+    majVisibilite();
+    majNav();
+}
+
+function majVisibilite() {
+    $('bloc-teinte').style.display = obs.c ? 'block' : 'none';
+    $('bloc-tannins').style.display = tanninsPertinents(obs) ? 'block' : 'none';
+}
+
+function genererAromes() {
+    const container = $('aromas-container');
+    container.innerHTML = !obs.c ? '' : AROMES[obs.c].map(([cat, tags]) =>
+        `<h3>${cat}</h3><div class="tags-container">${tags.map(t =>
+            `<button type="button" class="tag${obs.aromas.includes(t) ? ' active' : ''}" aria-pressed="${obs.aromas.includes(t)}" data-aroma="${t}">${t}</button>`).join('')}</div>`).join('');
+}
+
+function toggleArome(el) {
+    const t = el.dataset.aroma;
+    const i = obs.aromas.indexOf(t);
+    if (i >= 0) obs.aromas.splice(i, 1); else obs.aromas.push(t);
+    el.classList.toggle('active', i < 0);
+    el.setAttribute('aria-pressed', i < 0);
+    majNav();
+}
+
+function majNav() {
+    const next = $('btn-next'), prev = $('btn-prev');
+    const libelles = { 1: 'Nez ➔', 2: 'Structure ➔', 3: 'Analyse ➔', 4: 'Nouveau vin ↺' };
+    next.innerText = libelles[currentStep];
+    prev.innerText = currentStep === 4 ? 'Modifier' : 'Retour';
+    prev.style.display = currentStep === 1 ? 'none' : 'block';
+    // Seule la couleur est obligatoire ; il faut au moins un autre indice pour conclure
+    next.disabled = !obs.c || (currentStep === 3 && nbIndices(obs) === 0);
+    const n = obs.aromas.length;
+    $('compteur-nez').innerText = n ? `${n} arôme${n > 1 ? 's' : ''} relevé${n > 1 ? 's' : ''}` : 'Aucun arôme relevé (étape facultative)';
+}
+
+function allerEtape(n) {
+    $(`step-${currentStep}`).classList.remove('active');
+    currentStep = n;
+    if (n === 4) afficherResultats();
+    $(`step-${n}`).classList.add('active');
+    majNav();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function suivant() {
+    if (currentStep < 4) return allerEtape(currentStep + 1);
+    obs = etatVide();
+    ['c', 'bulles', 'te', 'ro', 'su', 'ac', 'ta', 'al', 'co'].forEach(remplirGrille);
+    genererAromes(); majVisibilite(); allerEtape(1);
+}
+
+// ===== VERDICT =====
+const etiquettes = (liste, cls = '') => liste.map(t => `<span class="mini-tag ${cls}">${t}</span>`).join('');
+
+function carteSuspect(r, index, mince) {
+    const w = r.w;
+    const lignes = [];
+    if (r.aOk.length) lignes.push(`<div class="indice ok"><b>✓ Au nez</b> ${etiquettes(r.aOk.map(a => w.sig.includes(a) ? '★ ' + a : a))}</div>`);
+    if (r.ok.length) lignes.push(`<div class="indice ok"><b>✓ Concorde</b> ${r.ok.map(k => NOMS[k].toLowerCase()).join(', ')}</div>`);
+    r.non.forEach(k => lignes.push(`<div class="indice non"><b>✗ ${NOMS[k]}</b> attendu : ${textePlage(w, k)} · relevé : ${texteValeur(k, obs[k])}</div>`));
+    if (r.aNon.length) lignes.push(`<div class="indice non"><b>✗ Inhabituel ici</b> ${r.aNon.join(', ')}</div>`);
+    const aChercher = [...w.sig, ...w.typ].filter(a => !obs.aromas.includes(a)).slice(0, 3);
+    return `
+        <div class="match-card${index === 0 ? ' winner' : ''}">
+            <div class="match-title">${w.n}</div>
+            <div class="match-region">🌍 ${w.r}, ${w.p}</div>
+            ${mince ? '<div class="match-score">Concordance : à confirmer</div>' : `<div class="match-score">Concordance : ${r.score} %</div>
+            <div class="score-track"><div style="width:${r.score}%"></div></div>`}
+            <p class="match-desc"><b>${w.g}.</b> ${w.d}</p>
+            <div class="cle">🔑 ${w.k}</div>
+            <div class="match-markers">
+                ${lignes.join('')}
+                ${aChercher.length ? `<div class="indice"><b>🔎 À rechercher dans le verre</b> ${etiquettes(aChercher)}</div>` : ''}
+            </div>
+            <button type="button" class="btn-fiche" data-fiche="${w.id}">Fiche complète ➔</button>
+        </div>`;
+}
+
+function blocDepartage(a, b) {
+    const d = departager(a, b);
+    return `
+        <div class="duel">
+            <h3>⚖️ Départager les deux premiers</h3>
+            <div class="duel-grid">
+                <div></div><div class="duel-nom">A · ${a.n}</div><div class="duel-nom">B · ${b.n}</div>
+                ${d.diffs.map(x => `<div class="duel-label">${x.nom}</div><div>${x.a}</div><div>${x.b}</div>`).join('')}
+                ${d.seulA.length || d.seulB.length ? `<div class="duel-label">Nez distinctif</div><div>${d.seulA.join(', ') || '—'}</div><div>${d.seulB.join(', ') || '—'}</div>` : ''}
+            </div>
+            ${d.notes.map(n => `<p class="duel-note">💡 ${n}</p>`).join('')}
+        </div>`;
+}
+
+const ligneVin = (w, droite) => `
+    <button type="button" class="encyclo-item" data-fiche="${w.id}">
+        <span><span class="encyclo-item-title">${icone(w)} ${w.n}</span><span class="encyclo-item-region">${w.r}, ${w.p}</span></span>
+        ${droite ? `<span class="encyclo-item-score">${droite}</span>` : ''}
+    </button>`;
+
+function afficherResultats() {
+    const res = analyser(obs);
+    const v = verdict(res, obs);
+    const q = prochaineQuestion(res, obs);
+    const cep = cepagesProbables(res);
+    const mince = nbIndices(obs) < SEUIL_INDICES;
+    const dossier = [OPTIONS.c.find(o => o[0] === obs.c)[1]];
+    dossier.push(obs.bulles === 'oui' ? 'effervescent' : 'tranquille');
+    criteresRenseignes(obs).forEach(k => dossier.push(`${NOMS[k].toLowerCase()} : ${texteValeur(k, obs[k])}`));
+
+    $('results-container').innerHTML = `
+        <div class="verdict">
+            <div class="verdict-titre">${v.titre}</div>
+            <p>${v.texte}</p>
+            <div class="verdict-cepages"><b>Piste cépage :</b> ${cep.map(([g, s], i) => `<span class="mini-tag${i === 0 ? ' fort' : ''}">${g}${mince ? '' : ` · ${s} %`}</span>`).join('')}</div>
+            ${q ? `<p class="verdict-question">❓ Indice manquant le plus utile : <b>${q.nom.toLowerCase()}</b>. Il aiderait à séparer les suspects.</p>` : ''}
+        </div>
+        <div class="dossier"><b>Votre dossier :</b> ${dossier.join(' · ')}${obs.aromas.length ? '<br><b>Nez :</b> ' + obs.aromas.join(' · ') : ''}</div>
+        ${res.slice(0, 3).map((r, i) => carteSuspect(r, i, mince)).join('')}
+        ${res.length > 1 ? blocDepartage(res[0].w, res[1].w) : ''}
+        ${res.length > 3 ? `<h3>Autres suspects</h3><div class="encyclo-list">${res.slice(3, 10).map(r => ligneVin(r.w, mince ? '' : r.score + ' %')).join('')}</div>` : ''}
+        <p class="tasting-tip note-bas">La concordance mesure l'accord entre vos indices et le profil type d'un vin, pas une probabilité. ★ = arôme signature. À égalité, le vin le plus courant est classé en premier.</p>`;
+}
+
+// ===== GRIMOIRE =====
+const FILTRES = [
+    ['tous', 'Tous', () => true],
+    ['blanc', 'Blancs', w => w.c === 'blanc' && w.st === 'tranquille' && !w.o],
+    ['rouge', 'Rouges', w => w.c === 'rouge' && w.st === 'tranquille'],
+    ['rose', 'Rosés', w => w.c === 'rose'],
+    ['bulles', 'Bulles', w => w.st === 'effervescent'],
+    ['doux', 'Doux', w => milieu(w.range.su) >= 2.5],
+    ['mute', 'Mutés', w => w.st === 'mute'],
+    ['orange', 'Orange', w => !!w.o]
+];
+let filtre = 'tous';
+let pileFiches = [];
+let origine = 'liste';
+let scrollRetour = 0;
+
+function icone(w) { return w.st === 'effervescent' ? '🍾' : w.st === 'mute' ? '🥃' : w.o ? '🍊' : w.c === 'rouge' ? '🍷' : w.c === 'rose' ? '🌸' : '🥂'; }
+
+WINES.forEach(w => {
+    w.recherche = sansAccent([w.n, w.g, w.r, w.p, w.m, w.tous.join(' '), w.st, w.c === 'rose' ? 'rose' : w.c].join(' '));
+});
+
+function renderEncyclo() {
+    const mots = sansAccent($('search-bar').value).split(/\s+/).filter(Boolean);
+    const test = FILTRES.find(f => f[0] === filtre)[2];
+    const liste = WINES.filter(w => test(w) && mots.every(m => w.recherche.includes(m)))
+        .sort((a, b) => a.n.localeCompare(b.n, 'fr'));
+    $('encyclo-filtres').innerHTML = FILTRES.map(([id, nom]) =>
+        `<button type="button" class="tag${filtre === id ? ' active' : ''}" data-filtre="${id}">${nom}</button>`).join('');
+    $('encyclo-count').innerText = `${liste.length} fiche${liste.length > 1 ? 's' : ''}`;
+    $('encyclo-list-container').innerHTML = liste.length ? liste.map(w => ligneVin(w)).join('') : '<p class="tasting-tip">Aucune fiche. Essayez un cépage, une région, un arôme ou un plat.</p>';
+}
+
+function jauge(w, k, max = 5) {
+    const [lo, hi] = w.range[k];
+    const barres = Array.from({ length: max }, (_, i) => `<div class="gauge-bar ${i < lo ? 'filled' : i < hi ? 'partial' : ''}"></div>`).join('');
+    return `<div class="gauge-row"><div class="gauge-label">${NOMS[k]}</div><div class="gauge-bars">${barres}</div><div class="gauge-value">${textePlage(w, k)}</div></div>`;
+}
+
+function htmlFiche(w) {
+    const tags = (titre, liste, cls) => `<div class="aromes-ligne"><span>${titre}</span>${etiquettes(liste, cls)}</div>`;
+    const couleur = w.o ? 'Blanc de macération (orange)' : { blanc: 'Blanc', rose: 'Rosé', rouge: 'Rouge' }[w.c];
+    const style = { tranquille: 'tranquille', effervescent: 'effervescent', mute: 'muté' }[w.st];
+    return `
+        <div class="fiche-mw">
+            <div class="fiche-header">
+                <h2 class="fiche-title">${w.n}</h2>
+                <div class="fiche-region">🌍 ${w.r}, ${w.p}</div>
+                <div class="fiche-cepage">🍇 ${w.g}</div>
+            </div>
+            <div class="fiche-section"><h4>👁️ Profil visuel</h4>
+                <p class="fiche-texte"><b>${couleur} ${style}</b> · robe ${textePlage(w, 'te')} · intensité ${textePlage(w, 'ro')}</p></div>
+            <div class="fiche-section"><h4>👃 Profil aromatique</h4>
+                ${tags('★ Signature', w.sig, 'fort')}${tags('Fréquents', w.typ)}${tags('Selon âge, élevage, millésime', w.pos, 'leger')}</div>
+            <div class="fiche-section"><h4>👄 Structure en bouche</h4>
+                ${jauge(w, 'su', 4)}${jauge(w, 'ac')}${w.c === 'rouge' || w.o ? jauge(w, 'ta') : ''}${jauge(w, 'al')}${jauge(w, 'co')}</div>
+            <div class="fiche-section"><h4>📝 Analyse Master of Wine</h4><p class="fiche-texte">${w.d}</p></div>
+            <div class="fiche-section"><h4>🔑 La clé à l'aveugle</h4><div class="cle">${w.k}</div></div>
+            <div class="fiche-section"><h4>⚠️ Ne pas confondre avec</h4>
+                ${w.x.map(([id, t]) => `<button type="button" class="confusion" data-fiche="${id}"><b>${BYID[id].n} ➔</b><span>${t}</span></button>`).join('')}</div>
+            <div class="fiche-section"><h4>🍽️ À table</h4><p class="fiche-texte">${w.m}</p></div>
+            <div class="fiche-section"><h4>🌡️ Service et garde</h4><p class="fiche-texte">Servir à ${w.sv} · Garde indicative : ${w.gd}</p></div>
+        </div>`;
+}
+
+function montrerFiche() {
+    const enFiche = pileFiches.length > 0;
+    $('encyclo-list-view').style.display = enFiche ? 'none' : 'block';
+    $('encyclo-sheet-view').style.display = enFiche ? 'block' : 'none';
+    if (!enFiche) return;
+    $('sheet-content').innerHTML = htmlFiche(BYID[pileFiches[pileFiches.length - 1]]);
+    $('btn-retour-fiche').innerText = pileFiches.length > 1 ? '🔙 Fiche précédente' : origine === 'verdict' ? '🔙 Retour au verdict' : '🔙 Retour au Grimoire';
+    window.scrollTo(0, 0);
+}
+
+function openSheet(id) {
+    if (mode === 'blind' || pileFiches.length === 0) {
+        origine = mode === 'blind' ? 'verdict' : 'liste';
+        scrollRetour = window.scrollY;
+        pileFiches = [];
+    }
+    pileFiches.push(id);
+    switchMode('encyclo');
+    montrerFiche();
+}
+
+function closeSheet() {
+    pileFiches.pop();
+    if (pileFiches.length) return montrerFiche();
+    montrerFiche();
+    if (origine === 'verdict') switchMode('blind');
+    window.scrollTo(0, scrollRetour);
+}
+
+// ===== ÉVÉNEMENTS =====
+document.addEventListener('click', e => {
+    const el = e.target.closest('[data-key], [data-aroma], [data-fiche], [data-filtre]');
+    if (!el) return;
+    const d = el.dataset;
+    if (d.key) choisir(d.key, ['c', 'bulles', 'te'].includes(d.key) ? d.val : Number(d.val));
+    else if (d.aroma) toggleArome(el);
+    else if (d.fiche) openSheet(d.fiche);
+    else if (d.filtre) { filtre = d.filtre; renderEncyclo(); }
+});
+$('btn-mode-blind').addEventListener('click', () => { if (origine === 'verdict') { pileFiches = []; origine = 'liste'; montrerFiche(); } switchMode('blind'); });
+$('btn-mode-encyclo').addEventListener('click', () => switchMode('encyclo'));
+$('btn-next').addEventListener('click', suivant);
+$('btn-prev').addEventListener('click', () => allerEtape(currentStep - 1));
+$('btn-retour-fiche').addEventListener('click', closeSheet);
+$('theme-btn').addEventListener('click', toggleTheme);
+$('search-bar').addEventListener('input', renderEncyclo);
+
+initTheme();
+['c', 'bulles', 'te', 'ro', 'su', 'ac', 'ta', 'al', 'co'].forEach(remplirGrille);
+$('app-version').innerText = `v3.0 · ${WINES.length} vins`;
+renderEncyclo();
+majVisibilite();
+majNav();
+
+</script>
+</body>
+</html>
