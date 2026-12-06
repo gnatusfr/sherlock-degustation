@@ -164,6 +164,13 @@
         .score-track { height: 6px; background: var(--tag-bg); border-radius: 3px; overflow: hidden; margin: -6px 0 14px 0; }
         .score-track div { height: 100%; background: var(--secondary); }
         .match-card .match-title { margin-top: 14px; }
+        .accords-calc { margin-top: 12px; background: var(--primary-light); border-radius: 10px; padding: 10px 12px; }
+        .ac-titre { font-size: 0.78rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+        .ac-liste { display: flex; flex-wrap: wrap; gap: 6px; }
+        .ac-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 0.85rem; padding: 4px 10px; border-radius: 20px; background: var(--card-bg); border: 1px solid var(--border); }
+        .ac-chip b { font-size: 0.75rem; padding: 1px 6px; border-radius: 10px; color: #fff; background: #718096; }
+        .ac-chip.n4 b { background: #2f855a; } .ac-chip.n3 b { background: #3182ce; } .ac-chip.n2 b { background: #b7791f; }
+        .ac-lien { display: inline-block; margin-top: 10px; font-size: 0.85rem; font-weight: 700; color: var(--primary); text-decoration: none; }
         .cle { background: var(--primary-light); border-radius: 8px; padding: 10px 12px; font-size: 0.88rem; line-height: 1.5; margin-bottom: 8px; }
         .indice { margin-bottom: 7px; line-height: 1.7; }
         .indice b { margin-right: 4px; }
@@ -204,7 +211,7 @@
     <div class="status-badge">
         <span class="status-pill">
             <span class="status-dot online" id="status-dot"></span>
-            <span id="app-version">v4.0</span>
+            <span id="app-version">v4.1</span>
         </span>
         <button class="theme-toggle-btn" id="theme-btn">Auto 🌓</button>
     </div>
@@ -291,6 +298,8 @@
     </div>
 </div>
 
+<!-- Base d'accords mets-vins commune avec MyLittleCellar -->
+<script src="https://mylittlecellar.app/accords.js" async onload="window.onAccordsPret && window.onAccordsPret()"></script>
 <script>
 // ===== LEXIQUE DES ARÔMES (les seuls cochables ; la base est contrôlée contre ce lexique) =====
 const AROMES = {
@@ -1868,6 +1877,41 @@ function jauge(w, k, max = 3) {
     return `<div class="gauge-row"><div class="gauge-label">${NOMS[k]}</div><div class="gauge-bars">${barres}</div><div class="gauge-value">${textePlage(w, k)}</div></div>`;
 }
 
+// ===== ACCORDS CALCULÉS (base commune MyLittleCellar) =====
+// Chaque fiche est reliée à un profil de la base (Accords.sherlockEntry).
+// Sans réseau au premier lancement, la section reste simplement absente.
+const ACCORDS_CACHE = {};
+function meilleursPlats(w) {
+    const A = window.Accords;
+    if (!A || !A.sherlockEntry) return null;
+    if (ACCORDS_CACHE[w.id]) return ACCORDS_CACHE[w.id];
+    const e = A.sherlockEntry(w.id);
+    if (!e) return null;
+    // Les plats déjà cités dans « Les classiques » ne sont pas répétés
+    const deja = new Set(A.accordsSherlock ? A.accordsSherlock(w.id) : []);
+    return (ACCORDS_CACHE[w.id] = A.bestDishesForWine({ appellation: e.nom, couleur: e.couleur, region: e.region }, 14).filter(x => !deja.has(x.dish.id)).slice(0, 8));
+}
+function accordsCalcules(w) {
+    const best = meilleursPlats(w);
+    if (!best || !best.length) return '';
+    const echap = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    return `<div class="accords-calc"><div class="ac-titre">Ça marche aussi · calculé par MyLittleCellar</div>
+        <div class="ac-liste">${best.slice(0, 6).map(x => `<span class="ac-chip n${x.r.niveau}" title="${echap(x.r.label + (x.r.pour.length ? ' : ' + x.r.pour.join(', ') : ''))}">${echap(x.dish.nom)} <b>${x.r.score}</b></span>`).join('')}</div>
+        <a class="ac-lien" href="https://mylittlecellar.app/?action=accords" target="_blank" rel="noopener">🍷 Trouver l'accord dans ma cave (MyLittleCellar) ↗</a></div>`;
+}
+// Appelée quand la base est chargée : la recherche du Grimoire comprend aussi les plats calculés
+window.onAccordsPret = function () {
+    if (!window.Accords || !window.Accords.sherlockEntry) return;
+    WINES.forEach(w => {
+        const best = meilleursPlats(w);
+        if (best) w.recherche += ' ' + sansAccent(best.map(x => x.dish.nom).join(' '));
+    });
+    if (pileFiches.length) montrerFicheSansDefiler(); else renderEncyclo();
+};
+function montrerFicheSansDefiler() {
+    const y = window.scrollY; montrerFiche(); window.scrollTo(0, y);
+}
+
 function htmlFiche(w) {
     const tags = (titre, liste, cls) => `<div class="aromes-ligne"><span>${titre}</span>${etiquettes(liste, cls)}</div>`;
     const couleur = w.o ? 'Blanc de macération (orange)' : { blanc: 'Blanc', rose: 'Rosé', rouge: 'Rouge' }[w.c];
@@ -1889,7 +1933,7 @@ function htmlFiche(w) {
             <div class="fiche-section"><h4>🔑 La clé à l'aveugle</h4><div class="cle">${w.k}</div></div>
             <div class="fiche-section"><h4>⚠️ Ne pas confondre avec</h4>
                 ${w.x.map(([id, t]) => `<button type="button" class="confusion" data-fiche="${id}"><b>${BYID[id].n} ➔</b><span>${t}</span></button>`).join('')}</div>
-            <div class="fiche-section"><h4>🍽️ À table</h4><p class="fiche-texte">${w.m}</p></div>
+            <div class="fiche-section"><h4>🍽️ À table</h4><p class="fiche-texte"><b>Les classiques :</b> ${w.m}</p>${accordsCalcules(w)}</div>
             <div class="fiche-section"><h4>🌡️ Service et garde</h4><p class="fiche-texte">Servir à ${w.sv} · Garde indicative : ${w.gd}</p></div>
         </div>`;
 }
@@ -1943,8 +1987,9 @@ $('search-bar').addEventListener('input', renderEncyclo);
 
 initTheme();
 GRILLES.forEach(remplirGrille);
-$('app-version').innerText = `v4.0 · ${WINES.length} vins`;
+$('app-version').innerText = `v4.1 · ${WINES.length} vins`;
 renderEncyclo();
+if (window.Accords) window.onAccordsPret();
 majVisibilite();
 majNav();
 

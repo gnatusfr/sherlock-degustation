@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sherlock-v1.5.0';
+const CACHE_NAME = 'sherlock-v1.6.0';
 const ASSETS = [
   './',
   './index.html',
@@ -25,19 +25,24 @@ self.addEventListener('activate', event => {
   self.clients.claim();
 });
 
-// Interception réseau avec repli (Network First, puis Cache, puis index.html)
+// Interception réseau : réseau d'abord, copie en cache au passage, cache en secours.
+// La base d'accords commune (mylittlecellar.app/accords.js) est gardée pour le hors-ligne.
+const ACCORDS_URL = 'https://mylittlecellar.app/accords.js';
 self.addEventListener('fetch', event => {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  const aGarder = url.origin === self.location.origin || req.url.startsWith(ACCORDS_URL);
   event.respondWith(
-    fetch(event.request)
+    fetch(req)
       .then(response => {
-        // Si le réseau répond, on met à jour le cache au passage
+        if (aGarder && (response.ok || response.type === 'opaque')) {
+          const copie = response.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(req, copie));
+        }
         return response;
       })
-      .catch(() => {
-        // Si le réseau échoue (mode PWA hors-ligne), on cherche dans le cache
-        return caches.match(event.request).then(cachedResponse => {
-          return cachedResponse || caches.match('./index.html');
-        });
-      })
+      .catch(() => caches.match(req, { ignoreSearch: url.origin === self.location.origin })
+        .then(cached => cached || (req.mode === 'navigate' ? caches.match('./index.html') : Response.error())))
   );
 });
